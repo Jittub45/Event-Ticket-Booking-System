@@ -20,7 +20,7 @@ app.use(express.json());
 const users = new UserRepository(dataSource);
 const eventRepository = new EventRepository(dataSource);
 const events = new EventController(new EventService(eventRepository));
-const bookings = new BookingController(new BookingService(dataSource, eventRepository, new BookingRepository(dataSource)));
+const bookings = new BookingController(new BookingService(dataSource, eventRepository, new BookingRepository()));
 const jwtSecret = requireJwtSecret();
 const authController = new AuthController(
   new RegistrationService(users),
