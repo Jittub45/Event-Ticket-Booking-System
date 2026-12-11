@@ -132,6 +132,7 @@ describe('event management', () => {
     { availableSeats: 1.5 },
     { startsAt: 'tomorrow' },
     { startsAt: '2027-01-01T12:00:00' },
+    { startsAt: '2030-02-30T12:00:00Z' },
     { eventCode: '   ' },
   ])('rejects invalid event input %j', async (override) => {
     const response = await createEvent(eventBody(override));
@@ -144,6 +145,17 @@ describe('event management', () => {
     const response = await createEvent(eventBody({ eventCode: first.eventCode }));
     expect(response.status).toBe(409);
     expect(response.body.error).toMatch(/event code/i);
+  });
+
+  it('stores offset event times as UTC in MySQL', async () => {
+    const response = await createEvent(eventBody({ startsAt: '2030-06-01T18:30:00+05:30' }));
+    expect(response.status).toBe(201);
+    expect(response.body.startsAt).toBe('2030-06-01T13:00:00.000Z');
+    const rows: Array<{ utcTime: string }> = await dataSource.query(
+      "SELECT DATE_FORMAT(starts_at, '%Y-%m-%dT%H:%i:%s') AS utcTime FROM events WHERE id = ?",
+      [response.body.id],
+    );
+    expect(rows).toEqual([{ utcTime: '2030-06-01T13:00:00' }]);
   });
 
   it('lists upcoming events and excludes past events', async () => {
