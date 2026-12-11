@@ -1,5 +1,6 @@
 import { ErrorRequestHandler } from 'express';
 import { LoginError } from '../errors/login-error';
+import { EventError } from '../errors/event-error';
 import { RegistrationError } from '../errors/registration-error';
 
 export const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
@@ -9,6 +10,11 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, _ne
   }
 
   if (error instanceof LoginError) {
+    response.status(error.statusCode).json({ error: error.message });
+    return;
+  }
+
+  if (error instanceof EventError) {
     response.status(error.statusCode).json({ error: error.message });
     return;
   }
