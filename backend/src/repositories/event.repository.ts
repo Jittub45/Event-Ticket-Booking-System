@@ -1,6 +1,11 @@
 import { DataSource, MoreThan } from 'typeorm';
 import { Event } from '../entities/event.entity';
 import { EventInput } from '../dtos/event-input.dto';
+import { EventSearch } from '../dtos/event-search.dto';
+
+function containsPattern(value: string): string {
+  return `%${value.toLowerCase().replace(/[!%_]/g, (character) => `!${character}`)}%`;
+}
 
 export class EventRepository {
   constructor(private readonly dataSource: DataSource) {}
@@ -16,6 +21,20 @@ export class EventRepository {
       where: { startsAt: MoreThan(now) },
       order: { startsAt: 'ASC', id: 'ASC' },
     });
+  }
+
+  search(filters: EventSearch, now: Date): Promise<Event[]> {
+    const query = this.dataSource.getRepository(Event)
+      .createQueryBuilder('event')
+      .where('event.starts_at > :now', { now });
+    if (filters.name) query.andWhere("LOWER(event.name) LIKE :name ESCAPE '!'", { name: containsPattern(filters.name) });
+    if (filters.venue) query.andWhere("LOWER(event.venue) LIKE :venue ESCAPE '!'", { venue: containsPattern(filters.venue) });
+    if (filters.category) query.andWhere('LOWER(event.category) = :category', { category: filters.category.toLowerCase() });
+    if (filters.dateFrom) query.andWhere('event.starts_at >= :dateFrom', { dateFrom: filters.dateFrom });
+    if (filters.dateTo) query.andWhere('event.starts_at <= :dateTo', { dateTo: filters.dateTo });
+    if (filters.minPrice) query.andWhere('event.ticket_price >= :minPrice', { minPrice: filters.minPrice });
+    if (filters.maxPrice) query.andWhere('event.ticket_price <= :maxPrice', { maxPrice: filters.maxPrice });
+    return query.orderBy('event.starts_at', 'ASC').addOrderBy('event.id', 'ASC').getMany();
   }
 
   findById(id: number): Promise<Event | null> {
