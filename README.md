@@ -14,7 +14,7 @@ The backend is organized into controllers, services, repositories, entities, DTO
 
 ## Architecture and database
 
-The backend flow is **controller → DTO validation → service → repository → TypeORM → MySQL**. Authentication middleware verifies HS256 JWTs and role middleware restricts admin routes. Event and booking services use MySQL transactions and row locks for seat changes. Ticket totals use integer cents in both backend and frontend; persisted monetary values use `DECIMAL` columns.
+The backend flow is **controller → DTO validation → service → repository → TypeORM → MySQL**. Authentication middleware verifies HS256 JWTs and role middleware restricts admin routes. Event and booking services use MySQL transactions and row locks for seat changes. Ticket totals use integer cents in both backend and frontend; persisted monetary values use `DECIMAL` columns. The React app separates API requests, date and money helpers, and reusable event and booking card components.
 
 `users` stores names, unique emails, bcrypt hashes, and customer/admin roles. `events` stores a unique code, name, venue, category, UTC start time, decimal ticket price, and available seats. `bookings` links a user and event and stores quantity, historical total price, UTC booking time, and confirmed/cancelled status. Foreign keys prevent deleting booked events; that operation returns 409 even if a booking was cancelled. Schema changes use reversible migrations. TypeORM `synchronize` is disabled.
 
@@ -148,3 +148,5 @@ The complete AI conversation history for **every assessment-related session** mu
 - There is no live deployment; the assessment describes deployment as optional.
 - `npm audit` reports 19 moderate findings in backend development-only transitive Jest dependencies (`glob`/`minimatch`); npm reports no available compatible fix. Production audits and the complete frontend audit report zero vulnerabilities.
 - Admin provisioning is an intentional database-operator step. Existing JWTs retain their issued role until their one-hour expiry, so users must log in again after a role change.
+- GitHub-generated merge commits on the published history (#1–#8) do not contain AI co-author trailers. Authored feature commits contain the required trailers and spacing. The published merges have been preserved without rewriting history.
+- `Jitendra-Kumar.bundle` is a verified local bundle but remains provisional until the missing complete AI exports and personal reflection are added and the bundle is regenerated.
