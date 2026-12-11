@@ -9,3 +9,11 @@ export function parseTicketCount(body: unknown): number {
   }
   return tickets as number;
 }
+
+export function parseBookingId(value: unknown): number {
+  const id = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new BookingError('Booking ID is invalid.', 400);
+  }
+  return id;
+}
