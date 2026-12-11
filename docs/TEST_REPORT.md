@@ -49,3 +49,5 @@ Actual screenshots for login, registration, dashboard, search, booking, My Booki
 ## Remaining submission items
 
 Complete original AI conversation exports for every assessment-related session are not yet available in `prompts/`. The user's own reflection for the `My AI Usage` README section is also pending. These are mandatory assessment items and prevent a claim of full submission completion.
+
+The commit-message review found eight GitHub-generated merges (#1–#8) without AI trailers and two earlier authored commits (`02f1725`, `27d7929`) with only one blank line before their AI trailers. These published commits were not rewritten. Later authored commits and merge #9 use the required spacing.
