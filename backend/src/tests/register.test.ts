@@ -7,12 +7,14 @@ import { dataSource } from '../database/data-source';
 
 const testDatabase = 'event_ticket_booking_test';
 const password = 'ExamplePassword123!';
+const registrationEmails = new Set<string>();
 
 function uniqueEmail(): string {
   return `registration-${randomUUID()}@example.test`;
 }
 
 function validRegistration(email = uniqueEmail()) {
+  registrationEmails.add(email);
   return { name: 'Test User', email, password };
 }
 
@@ -28,7 +30,18 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (dataSource.isInitialized) {
-    await dataSource.destroy();
+    try {
+      if (dataSource.options.database !== testDatabase) {
+        throw new Error('Refusing to clean up outside the test database.');
+      }
+      const emails = [...registrationEmails];
+      if (emails.length > 0) {
+        const placeholders = emails.map(() => '?').join(', ');
+        await dataSource.query(`DELETE FROM users WHERE email IN (${placeholders})`, emails);
+      }
+    } finally {
+      await dataSource.destroy();
+    }
   }
 });
 
