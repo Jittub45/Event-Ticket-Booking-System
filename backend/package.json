@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file=.env dist/server.js",
-    "test": "jest --passWithNoTests"
+    "test": "node --env-file=.env ./node_modules/jest/bin/jest.js"
   },
   "dependencies": {
     "express": "^5.3.0",
