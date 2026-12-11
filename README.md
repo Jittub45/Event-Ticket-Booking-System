@@ -148,5 +148,5 @@ The complete AI conversation history for **every assessment-related session** mu
 - There is no live deployment; the assessment describes deployment as optional.
 - `npm audit` reports 19 moderate findings in backend development-only transitive Jest dependencies (`glob`/`minimatch`); npm reports no available compatible fix. Production audits and the complete frontend audit report zero vulnerabilities.
 - Admin provisioning is an intentional database-operator step. Existing JWTs retain their issued role until their one-hour expiry, so users must log in again after a role change.
-- GitHub-generated merge commits on the published history (#1–#8) do not contain AI co-author trailers. Authored feature commits contain the required trailers and spacing. The published merges have been preserved without rewriting history.
+- GitHub-generated merge commits #1–#8 do not contain AI co-author trailers. Two earlier authored commits (`02f1725`, `27d7929`) contain the trailers but have only one blank line before them. Later authored feature commits and merge #9 use the required two blank lines. Published history is preserved without rewriting these exceptions.
 - `Jitendra-Kumar.bundle` is a verified local bundle but remains provisional until the missing complete AI exports and personal reflection are added and the bundle is regenerated.
