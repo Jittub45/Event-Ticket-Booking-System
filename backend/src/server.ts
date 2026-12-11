@@ -12,6 +12,10 @@ dataSource
     });
   })
   .catch((error: unknown) => {
-    console.error('Failed to connect to MySQL', error);
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String(error.code)
+        : 'UNKNOWN';
+    console.error('Failed to connect to MySQL:', code);
     process.exitCode = 1;
   });

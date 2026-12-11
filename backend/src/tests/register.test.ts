@@ -21,6 +21,7 @@ beforeAll(async () => {
   }
 
   await dataSource.initialize();
+  await dataSource.runMigrations();
   await dataSource.query('SELECT 1');
 });
 
