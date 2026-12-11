@@ -1,8 +1,14 @@
 import { ErrorRequestHandler } from 'express';
+import { LoginError } from '../errors/login-error';
 import { RegistrationError } from '../errors/registration-error';
 
 export const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
   if (error instanceof RegistrationError) {
+    response.status(error.statusCode).json({ error: error.message });
+    return;
+  }
+
+  if (error instanceof LoginError) {
     response.status(error.statusCode).json({ error: error.message });
     return;
   }
