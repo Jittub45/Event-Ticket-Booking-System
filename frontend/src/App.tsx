@@ -7,6 +7,7 @@ import {
   EventRecord,
   User,
 } from "./api";
+import { formatBookingTotal, formatMoney } from "./money";
 
 type Page = "events" | "bookings" | "admin";
 type Filters = {
@@ -36,7 +37,6 @@ const emptyEvent: EventInput = {
   ticketPrice: "",
   availableSeats: 0,
 };
-const price = (value: number | string) => Number(value).toFixed(2);
 const future = (date: string) => new Date(date).getTime() > Date.now();
 const when = (date: string) =>
   new Intl.DateTimeFormat(undefined, {
@@ -450,7 +450,7 @@ export default function App() {
                           <div className="event-meta">
                             <div>
                               <small>From</small>
-                              <strong>${price(item.ticketPrice)}</strong>
+                              <strong>${formatMoney(item.ticketPrice)}</strong>
                             </div>
                             <span>{item.availableSeats} seats left</span>
                           </div>
@@ -474,9 +474,9 @@ export default function App() {
                             <div>
                               <small>
                                 Total: $
-                                {price(
-                                  Number(item.ticketPrice) *
-                                    (quantities[item.id] ?? 1),
+                                {formatBookingTotal(
+                                  item.ticketPrice,
+                                  quantities[item.id] ?? 1,
                                 )}
                               </small>
                               <button
@@ -532,7 +532,7 @@ export default function App() {
                       </div>
                       <div className="booking-total">
                         <small>Total paid</small>
-                        <strong>{price(item.totalPrice)}</strong>
+                        <strong>{formatMoney(item.totalPrice)}</strong>
                         {item.status === "confirmed" &&
                           future(item.event.startsAt) &&
                           (confirmingId === item.id ? (
@@ -671,7 +671,7 @@ export default function App() {
                         <p>
                           {item.venue} · {when(item.startsAt)} ·{" "}
                           {item.availableSeats} seats · $
-                          {price(item.ticketPrice)}
+                          {formatMoney(item.ticketPrice)}
                         </p>
                         <div className="actions">
                           <button
