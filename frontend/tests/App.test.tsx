@@ -249,6 +249,15 @@ describe("required frontend workflows", () => {
     ).toBeDisabled();
   });
 
+  it("displays a large booking total without losing cents", async () => {
+    events = [{ ...event, ticketPrice: "99999999.99", availableSeats: 100000001 }];
+    await login();
+    fireEvent.change(screen.getByLabelText("Tickets for Evening Jazz"), {
+      target: { value: "100000001" },
+    });
+    expect(screen.getByText("Total: $10000000098999999.99")).toBeInTheDocument();
+  });
+
   it("shows admin event management actions only for admin users", async () => {
     account = admin;
     await login(admin.email);
