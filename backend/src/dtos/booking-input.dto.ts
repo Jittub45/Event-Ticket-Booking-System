@@ -1,0 +1,11 @@
+import { BookingError } from '../errors/booking-error';
+
+export function parseTicketCount(body: unknown): number {
+  const tickets = typeof body === 'object' && body !== null && !Array.isArray(body)
+    ? (body as Record<string, unknown>).tickets
+    : undefined;
+  if (!Number.isSafeInteger(tickets) || (tickets as number) < 1 || (tickets as number) > 4294967295) {
+    throw new BookingError('Tickets must be a positive whole number.', 400);
+  }
+  return tickets as number;
+}
