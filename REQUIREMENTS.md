@@ -7,11 +7,11 @@ Status key: **verified** means implemented and exercised by a recorded test; **p
 | PDF requirement (mandatory unless stated) | Implementation | Verification | Commit | Status |
 | --- | --- | --- | --- | --- |
 | Backend REST API using one permitted technology; persistent database | `backend/src/app.ts`, `backend/src/database/data-source.ts` (Node.js, TypeScript, Express, MySQL, TypeORM) | Existing 50 Jest/Supertest tests use MySQL test database | `604fbf4`, `188de74` | Verified for existing routes |
-| Register and log in; token authentication for protected routes | `backend/src/controllers/auth.controller.ts`, `backend/src/services/login.service.ts`; protected-route middleware pending | `backend/src/tests/register.test.ts`, `login.test.ts` (50 passing at login merge); authorization tests pending | `604fbf4`, `188de74` | Partial |
+| Register and log in; token authentication for protected routes | `backend/src/controllers/auth.controller.ts`, `backend/src/services/login.service.ts`, `backend/src/middleware/authentication.ts` | Registration, login and middleware tests; 96 backend tests passed during event management | `604fbf4`, `188de74`, `32bb71f` | Verified for implemented protected routes |
 | `POST /api/auth/register`, `POST /api/auth/login` | `backend/src/app.ts` | 50 Jest/Supertest tests passed at login merge | `604fbf4`, `188de74` | Verified |
-| Admin event create, update, delete; upcoming event list; event search by name, venue, category, date range, price range | Pending | Pending | Pending | Pending |
-| Event fields: unique ID, code, name, venue, category, date/time, ticket price, available seats | Pending | Pending | Pending | Pending |
-| Unique event code; clear duplicate error on create and update | Pending | Pending | Pending | Pending |
+| Admin event create, update, delete; upcoming event list; event search by name, venue, category, date range, price range | `backend/src/controllers/event.controller.ts`, `backend/src/services/event.service.ts`, `backend/src/repositories/event.repository.ts`; search pending | `backend/src/tests/events.test.ts`; 27 event tests passed | `d4e4579`, `2c771d6`, `e6b9576`, `f69c87d` | Partial; search pending |
+| Event fields: unique ID, code, name, venue, category, date/time, ticket price, available seats | `backend/src/entities/event.entity.ts`, `backend/src/database/migrations/20261211000001-create-events.ts` | Event create/persistence tests; 96 backend tests passed | `2c771d6`, `f69c87d` | Verified in test database |
+| Unique event code; clear duplicate error on create and update | `backend/src/services/event.service.ts`, events migration unique index | Create/update duplicate tests | `2c771d6` | Verified in test database |
 | Protected booking endpoint; positive whole ticket count within available seats; invalid requests leave seats unchanged | Pending | Pending | Pending | Pending |
 | Reject booking past events | Pending | Pending | Pending | Pending |
 | Save booking with user, event, quantity, historical total price, timestamp, confirmed/cancelled status | Pending | Pending | Pending | Pending |
