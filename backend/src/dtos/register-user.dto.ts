@@ -1,4 +1,10 @@
 import { RegistrationError } from '../errors/registration-error';
+import {
+  isValidEmailFormat,
+  MAX_EMAIL_LENGTH,
+  normalizeEmail,
+  passwordFitsBcrypt,
+} from './auth-input-validation';
 
 export interface RegisterUserDto {
   name: string;
@@ -30,21 +36,17 @@ export function parseRegisterUserDto(body: unknown): RegisterUserDto {
   }
 
   const normalizedName = name.trim();
-  const normalizedEmail = email.trim();
+  const normalizedEmail = normalizeEmail(email);
 
-  if (normalizedName.length > 255 || normalizedEmail.length > 255) {
+  if (normalizedName.length > 255 || normalizedEmail.length > MAX_EMAIL_LENGTH) {
     throw new RegistrationError('Name or email is too long.', 400);
   }
 
-  if (Buffer.byteLength(password, 'utf8') > 72) {
+  if (!passwordFitsBcrypt(password)) {
     throw new RegistrationError('Password exceeds 72 UTF-8 bytes.', 400);
   }
 
-  const domain = normalizedEmail.split('@')[1];
-  if (
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
-    domain.split('.').some((label) => !label)
-  ) {
+  if (!isValidEmailFormat(normalizedEmail)) {
     throw new RegistrationError('A valid email address is required.', 400);
   }
 
