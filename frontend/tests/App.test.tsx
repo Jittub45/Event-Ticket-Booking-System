@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 
@@ -91,6 +91,8 @@ describe('required frontend workflows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'My bookings' }));
     expect(await screen.findByText('51.00')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel booking' }));
+    expect(calls.some((call) => call.path === '/api/bookings/42/cancel')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm cancellation' }));
     expect(await screen.findByText(/booking cancelled/i)).toBeInTheDocument();
     expect(calls.some((call) => call.path === '/api/bookings/42/cancel' && call.method === 'POST')).toBe(true);
   });
@@ -106,6 +108,7 @@ describe('required frontend workflows', () => {
     account = admin;
     await login(admin.email);
     fireEvent.click(screen.getByRole('button', { name: 'Admin' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Create event' })).toBeEnabled());
     expect(screen.getByRole('button', { name: 'Create event' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit Evening Jazz' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete Evening Jazz' })).toBeInTheDocument();
@@ -120,5 +123,60 @@ describe('required frontend workflows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByText('Invalid credentials.')).toBeInTheDocument();
     expect(document.body.textContent).not.toContain('Secret-Do-Not-Show');
+  });
+
+  it('ends the session when a protected API request returns 401', async () => {
+    await login();
+    vi.mocked(fetch).mockImplementationOnce(async () => json({ error: 'Invalid or expired token.' }, 401));
+    fireEvent.click(screen.getByRole('button', { name: 'My bookings' }));
+    expect(await screen.findByText(/session expired/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  it('creates an event using the admin API', async () => {
+    account = admin;
+    await login(admin.email);
+    fireEvent.click(screen.getByRole('button', { name: 'Admin' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Create event' })).toBeEnabled());
+    fireEvent.change(screen.getByLabelText('Event code'), { target: { value: 'THEATRE-24' } });
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Summer Theatre' } });
+    fireEvent.change(screen.getByLabelText('Venue'), { target: { value: 'City Stage' } });
+    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Theatre' } });
+    fireEvent.change(screen.getByLabelText('Date and time'), { target: { value: '2099-07-01T19:00' } });
+    fireEvent.change(screen.getByLabelText('Ticket price'), { target: { value: '35.00' } });
+    fireEvent.change(screen.getByLabelText('Available seats'), { target: { value: '40' } });
+    expect(screen.getByLabelText('Date and time')).toHaveValue('2099-07-01T19:00');
+    expect(screen.getByLabelText('Ticket price')).toHaveValue(35);
+    expect(screen.getByLabelText('Available seats')).toHaveValue(40);
+    expect(screen.getByRole('button', { name: 'Create event' }).closest('form')?.checkValidity()).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Create event' }));
+    await waitFor(() => expect(calls).toContainEqual(expect.objectContaining({ path: '/api/events', method: 'POST', body: expect.objectContaining({ eventCode: 'THEATRE-24', availableSeats: 40 }) })));
+    expect(await screen.findByText('Event created.')).toBeInTheDocument();
+  });
+
+  it('updates an event and adds seats using admin APIs', async () => {
+    account = admin;
+    await login(admin.email);
+    fireEvent.click(screen.getByRole('button', { name: 'Admin' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Evening Jazz' }));
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Late Jazz' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save event' }));
+    await waitFor(() => expect(calls).toContainEqual(expect.objectContaining({ path: '/api/events/23', method: 'PUT', body: expect.objectContaining({ name: 'Late Jazz' }) })));
+    fireEvent.change(screen.getByLabelText('Add seats'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add seats to Late Jazz' }));
+    await waitFor(() => expect(calls).toContainEqual(expect.objectContaining({ path: '/api/events/23/add-seats', method: 'POST', body: { seats: 3 } })));
+  });
+
+  it('asks before deleting an event', async () => {
+    account = admin;
+    await login(admin.email);
+    fireEvent.click(screen.getByRole('button', { name: 'Admin' }));
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Evening Jazz' }));
+    expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Evening Jazz' }));
+    await waitFor(() => expect(calls).toContainEqual(expect.objectContaining({ path: '/api/events/23', method: 'DELETE' })));
+    expect(confirm).toHaveBeenCalledTimes(2);
+    confirm.mockRestore();
   });
 });
