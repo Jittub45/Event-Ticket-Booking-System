@@ -27,6 +27,8 @@ The backend Jest coverage includes migration files whose `up` and `down` methods
 
 After extracting reusable event and booking cards, all 12 frontend component tests, the frontend build, and all four live desktop/mobile runs passed again. Test and development database counts stayed at their baselines.
 
+On 2026-12-11, a fresh live rerun started the isolated backend on port 3100 and Vite on port 5173. Backend and frontend builds passed, and Playwright passed all four desktop/mobile customer, admin, and security journeys in 25.8 seconds. The test database was 24 users, 0 events, 0 bookings before and after; the development database remained 2 users, 0 events, 0 bookings. The browser run refreshed the synthetic screenshots linked below. This rerun did not repeat the backend Jest or frontend component suites.
+
 ## TDD evidence
 
 - Frontend workflow RED: seven new tests failed against the heading-only scaffold; GREEN: seven passed (`ca9ee6e` → `a86b67e`).
