@@ -7,6 +7,7 @@ import { CreateEvents20261211000001 } from './migrations/20261211000001-create-e
 
 export const dataSource = new DataSource({
   type: 'mysql',
+  timezone: 'Z',
   host: process.env.DB_HOST ?? 'localhost',
   port: Number(process.env.DB_PORT ?? 3306),
   username: process.env.DB_USER,

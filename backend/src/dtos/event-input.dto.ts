@@ -27,13 +27,25 @@ export function parseEventInput(body: unknown): EventInput {
   const venue = stringField(input.venue, 'Venue', 255);
   const category = stringField(input.category, 'Category', 100);
 
-  if (
-    typeof input.startsAt !== 'string' ||
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(input.startsAt)
-  ) {
+  const dateParts = typeof input.startsAt === 'string'
+    ? /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.exec(input.startsAt)
+    : null;
+  if (!dateParts) {
     throw new EventError('Date and time must include a timezone.', 400);
   }
-  const startsAt = new Date(input.startsAt);
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText] = dateParts;
+  const [year, month, day, hour, minute, second] =
+    [yearText, monthText, dayText, hourText, minuteText, secondText].map(Number);
+  const calendarDay = new Date(Date.UTC(year, month - 1, day));
+  if (
+    calendarDay.getUTCFullYear() !== year ||
+    calendarDay.getUTCMonth() + 1 !== month ||
+    calendarDay.getUTCDate() !== day ||
+    hour > 23 || minute > 59 || second > 59
+  ) {
+    throw new EventError('Date and time are invalid.', 400);
+  }
+  const startsAt = new Date(dateParts[0]);
   if (!Number.isFinite(startsAt.getTime())) {
     throw new EventError('Date and time are invalid.', 400);
   }
