@@ -1,0 +1,36 @@
+# Assessment requirements traceability
+
+Source: all four pages of `docs/Event Ticket Booking System Incubyte Assessment.pdf`. This checklist tracks the PDF requirements. Additional security and testing goals in the project brief are tracked separately in development tests and the final report. The assessment PDF itself is not committed.
+
+Status key: **verified** means implemented and exercised by a recorded test; **pending** means not yet verified. Commit IDs refer to the history already on `main` unless updated in a later feature branch.
+
+| PDF requirement (mandatory unless stated) | Implementation | Verification | Commit | Status |
+| --- | --- | --- | --- | --- |
+| Backend REST API using one permitted technology; persistent database | `backend/src/app.ts`, `backend/src/database/data-source.ts` (Node.js, TypeScript, Express, MySQL, TypeORM) | Existing 50 Jest/Supertest tests use MySQL test database | `604fbf4`, `188de74` | Verified for existing routes |
+| Register and log in; token authentication for protected routes | `backend/src/controllers/auth.controller.ts`, `backend/src/services/login.service.ts`; protected-route middleware pending | `backend/src/tests/register.test.ts`, `login.test.ts` (50 passing at login merge); authorization tests pending | `604fbf4`, `188de74` | Partial |
+| `POST /api/auth/register`, `POST /api/auth/login` | `backend/src/app.ts` | 50 Jest/Supertest tests passed at login merge | `604fbf4`, `188de74` | Verified |
+| Admin event create, update, delete; upcoming event list; event search by name, venue, category, date range, price range | Pending | Pending | Pending | Pending |
+| Event fields: unique ID, code, name, venue, category, date/time, ticket price, available seats | Pending | Pending | Pending | Pending |
+| Unique event code; clear duplicate error on create and update | Pending | Pending | Pending | Pending |
+| Protected booking endpoint; positive whole ticket count within available seats; invalid requests leave seats unchanged | Pending | Pending | Pending | Pending |
+| Reject booking past events | Pending | Pending | Pending | Pending |
+| Save booking with user, event, quantity, historical total price, timestamp, confirmed/cancelled status | Pending | Pending | Pending | Pending |
+| Admin add-seats endpoint | Pending | Pending | Pending | Pending |
+| Logged-in user's booking history | Pending | Pending | Pending | Pending |
+| Owner-only cancellation before event start; restore seats; no second cancellation | Pending | Pending | Pending | Pending |
+| React SPA using HTML5, CSS3, Tailwind; responsive and visually appealing | `frontend/` scaffold only | Frontend build and browser verification pending | Initial scaffold | Pending |
+| Registration and login forms; upcoming events dashboard; search/filter; quantity-based booking with disabled state for sold-out/started events; My Bookings with eligible cancellation; admin event and seat forms | Pending | Pending | Pending | Pending |
+| Tests before functionality with visible Red-Green-Refactor history, especially backend; meaningful high coverage | Existing registration and login tests | Login initial RED/GREEN separation disclosed as retrospective; later regression RED 42 pass/8 fail then GREEN 50 pass | `3829bde`, `b98ce8f`, `73ecd60` | Partial; continue genuine TDD |
+| Clean readable maintainable code, SOLID, meaningful comments and names | Existing layered authentication code; other features pending | Review each feature | Existing auth commits | Partial |
+| Git with frequent descriptive commits | Repository history | `git log` | Existing history | In progress |
+| Co-author trailer on every AI-assisted commit with two empty lines before trailer | Existing six login feature commits | Trailer and spacing verified during PR #2 review | `f95afc0` through `73ecd60` | In progress |
+| README `My AI Usage`: tools, use and reflection on workflow | `README.md` | Review for accuracy; user's personal reflection pending | `bb284ac`, `73ecd60` | Partial |
+| Public repository link **or** Git bundle link | Private repo retained; bundle pending | `git bundle verify` pending | Pending | Pending |
+| Comprehensive README: project, local backend/frontend setup, actual application screenshots, AI usage | `README.md` partial | Final review pending | Existing auth commits | Partial |
+| Test report with executed results | Pending | Pending | Pending | Pending |
+| Complete unedited AI histories for **every** assessment session in root `prompts/` or public share links; permitted redactions only | `prompts/` empty; original exports unavailable in workspace | Verify each export at handover | Pending | Pending; user export needed |
+| Fresh kata repository; first commit after assessment receipt; no copied third-party code | Existing repository | Assessment receipt date and originality require final verification | Existing history | Pending verification |
+
+Optional PDF item: a deployed live application link earns brownie points. Deployment is not required for completion.
+
+Submission path chosen: keep the repository private and create `<full-name>.bundle` from all committed refs; verify it before the user uploads it. The PDF specifies a public GitHub link as the alternative. Uploading or submitting remains the user's action.
