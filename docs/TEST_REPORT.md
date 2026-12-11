@@ -21,9 +21,11 @@ Total: **166/166 automated tests passed** across Jest, Vitest, and Playwright. B
 | Suite | Statements | Branches | Functions | Lines |
 | --- | ---: | ---: | ---: | ---: |
 | Backend Jest | 94.93% | 89.27% | 93.47% | 95.20% |
-| Frontend Vitest | 91.46% | 90.90% | 89.39% | 91.77% |
+| Frontend Vitest after reusable card extraction | 91.66% | 90.50% | 89.85% | 91.97% |
 
 The backend Jest coverage includes migration files whose `up` and `down` methods are exercised by the separate migration round-trip command, so Jest reports those files at 33.33% statements. The frontend coverage includes `main.tsx`, which the component runner does not mount; the live browser tests exercise that entry point. Coverage directories are generated locally and ignored by Git.
+
+After extracting reusable event and booking cards, all 12 frontend component tests, the frontend build, and all four live desktop/mobile runs passed again. Test and development database counts stayed at their baselines.
 
 ## TDD evidence
 

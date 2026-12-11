@@ -5,6 +5,7 @@ coverage/
 test-results/
 playwright-report/
 docs/Event Ticket Booking System Incubyte Assessment.pdf
+Jitendra-Kumar.bundle
 .npm-cache/
 *.log
 .env

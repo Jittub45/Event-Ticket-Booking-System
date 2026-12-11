@@ -7,7 +7,10 @@ import {
   EventRecord,
   User,
 } from "./api";
-import { formatBookingTotal, formatMoney } from "./money";
+import { BookingCard } from "./components/BookingCard";
+import { EventCard } from "./components/EventCard";
+import { future, when } from "./date";
+import { formatMoney } from "./money";
 
 type Page = "events" | "bookings" | "admin";
 type Filters = {
@@ -37,12 +40,6 @@ const emptyEvent: EventInput = {
   ticketPrice: "",
   availableSeats: 0,
 };
-const future = (date: string) => new Date(date).getTime() > Date.now();
-const when = (date: string) =>
-  new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(date));
 
 export default function App() {
   const [registering, setRegistering] = useState(false);
@@ -438,66 +435,16 @@ export default function App() {
                 ) : (
                   <div className="event-grid">
                     {events.map((item) => (
-                      <article key={item.id} className="event-card">
-                        <div className="event-art">
-                          <span>{item.category}</span>
-                          <b aria-hidden="true">✦</b>
-                        </div>
-                        <div className="event-body">
-                          <p className="event-date">{when(item.startsAt)}</p>
-                          <h2>{item.name}</h2>
-                          <p>{item.venue}</p>
-                          <div className="event-meta">
-                            <div>
-                              <small>From</small>
-                              <strong>${formatMoney(item.ticketPrice)}</strong>
-                            </div>
-                            <span>{item.availableSeats} seats left</span>
-                          </div>
-                          <div className="book-row">
-                            <label className="field">
-                              Tickets for {item.name}
-                              <input
-                                type="number"
-                                min="1"
-                                max={item.availableSeats}
-                                step="1"
-                                value={quantities[item.id] ?? 1}
-                                onChange={(e) =>
-                                  setQuantities({
-                                    ...quantities,
-                                    [item.id]: Number(e.target.value),
-                                  })
-                                }
-                              />
-                            </label>
-                            <div>
-                              <small>
-                                Total: $
-                                {formatBookingTotal(
-                                  item.ticketPrice,
-                                  quantities[item.id] ?? 1,
-                                )}
-                              </small>
-                              <button
-                                className="primary"
-                                disabled={
-                                  busy ||
-                                  !future(item.startsAt) ||
-                                  item.availableSeats < 1 ||
-                                  !Number.isInteger(quantities[item.id] ?? 1) ||
-                                  (quantities[item.id] ?? 1) < 1 ||
-                                  (quantities[item.id] ?? 1) >
-                                    item.availableSeats
-                                }
-                                onClick={() => book(item)}
-                              >
-                                Book {item.name}
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </article>
+                      <EventCard
+                        key={item.id}
+                        event={item}
+                        quantity={quantities[item.id] ?? 1}
+                        busy={busy}
+                        onQuantityChange={(quantity) =>
+                          setQuantities({ ...quantities, [item.id]: quantity })
+                        }
+                        onBook={() => book(item)}
+                      />
                     ))}
                   </div>
                 )}
@@ -515,58 +462,15 @@ export default function App() {
               ) : (
                 <div className="booking-list">
                   {bookings.map((item) => (
-                    <article className="booking-card" key={item.id}>
-                      <div>
-                        <span className={`status ${item.status}`}>
-                          {item.status}
-                        </span>
-                        <h2>{item.event.name}</h2>
-                        <p>
-                          {item.event.venue} · {when(item.event.startsAt)}
-                        </p>
-                        <p>
-                          {item.tickets}{" "}
-                          {item.tickets === 1 ? "ticket" : "tickets"} · Booked{" "}
-                          {when(item.bookedAt)}
-                        </p>
-                      </div>
-                      <div className="booking-total">
-                        <small>Total paid</small>
-                        <strong>{formatMoney(item.totalPrice)}</strong>
-                        {item.status === "confirmed" &&
-                          future(item.event.startsAt) &&
-                          (confirmingId === item.id ? (
-                            <div className="cancel-confirm">
-                              <p>
-                                Cancel this booking and restore {item.tickets}{" "}
-                                {item.tickets === 1 ? "seat" : "seats"}?
-                              </p>
-                              <button
-                                className="secondary"
-                                disabled={busy}
-                                onClick={() => setConfirmingId(null)}
-                              >
-                                Keep booking
-                              </button>
-                              <button
-                                className="primary"
-                                disabled={busy}
-                                onClick={() => cancel(item)}
-                              >
-                                Confirm cancellation
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              className="secondary"
-                              disabled={busy}
-                              onClick={() => setConfirmingId(item.id)}
-                            >
-                              Cancel booking
-                            </button>
-                          ))}
-                      </div>
-                    </article>
+                    <BookingCard
+                      key={item.id}
+                      booking={item}
+                      busy={busy}
+                      confirming={confirmingId === item.id}
+                      onStartCancel={() => setConfirmingId(item.id)}
+                      onKeep={() => setConfirmingId(null)}
+                      onConfirmCancel={() => cancel(item)}
+                    />
                   ))}
                 </div>
               ))}
