@@ -2,6 +2,9 @@ node_modules/
 backend/dist/
 frontend/dist/
 coverage/
+test-results/
+playwright-report/
+docs/Event Ticket Booking System Incubyte Assessment.pdf
 .npm-cache/
 *.log
 .env
