@@ -1,4 +1,4 @@
-import { DataSource, MoreThan } from 'typeorm';
+import { DataSource, EntityManager, MoreThan } from 'typeorm';
 import { Event } from '../entities/event.entity';
 import { EventInput } from '../dtos/event-input.dto';
 import { EventSearch } from '../dtos/event-search.dto';
@@ -39,6 +39,17 @@ export class EventRepository {
 
   findById(id: number): Promise<Event | null> {
     return this.dataSource.getRepository(Event).findOneBy({ id });
+  }
+
+  findByIdForUpdate(manager: EntityManager, id: number): Promise<Event | null> {
+    return manager.getRepository(Event).createQueryBuilder('event')
+      .setLock('pessimistic_write')
+      .where('event.id = :id', { id })
+      .getOne();
+  }
+
+  async saveInTransaction(manager: EntityManager, event: Event): Promise<void> {
+    await manager.getRepository(Event).save(event);
   }
 
   async update(id: number, input: EventInput): Promise<Event> {
