@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { app } from '../app';
 import { dataSource } from '../database/data-source';
@@ -179,5 +180,34 @@ describe('POST /api/events/:id/book', () => {
     expect(await seats(eventId)).toBe(0);
     const rows: Array<{ n: string }> = await dataSource.query('SELECT COUNT(*) AS n FROM bookings WHERE event_id = ?', [eventId]);
     expect(Number(rows[0].n)).toBe(1);
+  });
+
+  it('rolls back a seat update if booking persistence fails', async () => {
+    const eventId = await createEvent(1, new Date(Date.now() + 86_400_000));
+    const missingUserId = 2147483647;
+    const existing: Array<{ id: number }> = await dataSource.query('SELECT id FROM users WHERE id = ?', [missingUserId]);
+    expect(existing).toHaveLength(0);
+    const secret = process.env.JWT_SECRET;
+    if (!secret) throw new Error('Test JWT secret is missing.');
+    const staleToken = jwt.sign({ id: missingUserId, role: 'customer' }, secret, { algorithm: 'HS256', expiresIn: '1h' });
+    const response = await book(eventId, { tickets: 1 }, staleToken);
+    expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error.' });
+    expect(await seats(eventId)).toBe(1);
+    const rows: Array<{ n: string }> = await dataSource.query('SELECT COUNT(*) AS n FROM bookings WHERE event_id = ?', [eventId]);
+    expect(Number(rows[0].n)).toBe(0);
+  });
+
+  it('rejects deleting an event with a booking and preserves both records', async () => {
+    const eventId = await createEvent(2, new Date(Date.now() + 86_400_000));
+    const booking = await book(eventId, { tickets: 1 });
+    expect(booking.status).toBe(201);
+    const response = await request(app).delete(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${tokens[0]}`);
+    expect(response.status).toBe(409);
+    expect(response.body.error).toMatch(/booking/i);
+    expect(await seats(eventId)).toBe(1);
+    const rows: Array<{ id: number }> = await dataSource.query('SELECT id FROM bookings WHERE id = ?', [booking.body.id]);
+    expect(rows).toEqual([{ id: booking.body.id }]);
   });
 });
