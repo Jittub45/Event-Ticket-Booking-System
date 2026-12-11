@@ -89,6 +89,18 @@ describe('POST /api/auth/login', () => {
     expect(verifyToken(response.body.token)).toBeDefined();
   });
 
+  it('signs a JWT that verifies only under the explicit HS256 policy', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: customerEmail, password: testPassword });
+
+    expect(response.status).toBe(200);
+    const decoded = jwt.decode(response.body.token, { complete: true });
+    expect(decoded && typeof decoded !== 'string' && decoded.header.alg).toBe('HS256');
+    expect(jwt.verify(response.body.token, process.env.JWT_SECRET!, { algorithms: ['HS256'] }))
+      .toMatchObject({ id: customerId, role: 'customer' });
+  });
+
   it('places the authenticated user ID and role in the JWT', async () => {
     const response = await request(app)
       .post('/api/auth/login')
@@ -171,6 +183,18 @@ describe('POST /api/auth/login', () => {
     expect(response.status).toBe(400);
   });
 
+  it.each([
+    ['consecutive dots in the local part', `login..${randomUUID()}@example.test`],
+    ['a domain label starting with a hyphen', `login-${randomUUID()}@-example.test`],
+    ['a domain label ending with a hyphen', `login-${randomUUID()}@example-.test`],
+  ])('returns 400 for %s', async (_description, email) => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email, password: testPassword });
+
+    expect(response.status).toBe(400);
+  });
+
   it('returns 400 for a password exceeding 72 UTF-8 bytes', async () => {
     const longPassword = `${'😀'.repeat(18)}a`;
     expect(Buffer.byteLength(longPassword, 'utf8')).toBeGreaterThan(72);
@@ -180,6 +204,36 @@ describe('POST /api/auth/login', () => {
       .send({ email: customerEmail, password: longPassword });
 
     expect(response.status).toBe(400);
+  });
+
+  it.each([
+    ['ASCII', 'a'.repeat(72)],
+    ['multibyte', '😀'.repeat(18)],
+  ])('accepts a valid %s password of exactly 72 UTF-8 bytes', async (_kind, boundaryPassword) => {
+    expect(Buffer.byteLength(boundaryPassword, 'utf8')).toBe(72);
+    const email = `login-boundary-${randomUUID()}@example.test`;
+    const passwordHash = await bcrypt.hash(boundaryPassword, 12);
+    const insert: { insertId: number } = await dataSource.query(
+      'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
+      ['Boundary User', email, passwordHash, 'customer'],
+    );
+    createdUserIds.push(insert.insertId);
+
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email, password: boundaryPassword });
+
+    expect(response.status).toBe(200);
+    expect(verifyToken(response.body.token)).toMatchObject({ id: insert.insertId, role: 'customer' });
+  });
+
+  it('normalizes surrounding whitespace in an email before lookup', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: `  ${customerEmail}  `, password: testPassword });
+
+    expect(response.status).toBe(200);
+    expect(response.body.user.email).toBe(customerEmail);
   });
 
   it('does not expose plaintext passwords or password hashes in a login response', async () => {
@@ -223,5 +277,14 @@ describe('POST /api/auth/login', () => {
       .send('{"email":"incomplete@example.test","password":"unterminated');
 
     expect(response.status).toBe(400);
+  });
+
+  it('returns 413 for an oversized JSON request', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: customerEmail, password: 'x'.repeat(110_000) });
+
+    expect(response.status).toBe(413);
+    expect(response.text).not.toContain('xxxxx');
   });
 });

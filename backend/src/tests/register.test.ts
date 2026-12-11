@@ -127,6 +127,18 @@ describe('POST /api/auth/register', () => {
     expect(response.status).toBe(400);
   });
 
+  it.each([
+    ['consecutive dots in the local part', `registration..${randomUUID()}@example.test`],
+    ['a domain label starting with a hyphen', `registration-${randomUUID()}@-example.test`],
+    ['a domain label ending with a hyphen', `registration-${randomUUID()}@example-.test`],
+  ])('rejects %s', async (_description, email) => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send(validRegistration(email));
+
+    expect(response.status).toBe(400);
+  });
+
   it('rejects a name longer than its database column', async () => {
     const name = 'N'.repeat(256);
 
@@ -159,6 +171,15 @@ describe('POST /api/auth/register', () => {
 
     expect(response.text).not.toContain(testSecret);
     expect(response.status).toBe(400);
+  });
+
+  it('returns 413 for an oversized JSON request', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validRegistration(), password: 'x'.repeat(110_000) });
+
+    expect(response.status).toBe(413);
+    expect(response.text).not.toContain('xxxxx');
   });
 
   it('rejects a second registration with the same email', async () => {
