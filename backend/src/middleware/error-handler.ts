@@ -18,5 +18,10 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, _ne
     return;
   }
 
+  if (error?.type === 'entity.too.large') {
+    response.status(413).json({ error: 'Request body is too large.' });
+    return;
+  }
+
   response.status(500).json({ error: 'Internal server error.' });
 };

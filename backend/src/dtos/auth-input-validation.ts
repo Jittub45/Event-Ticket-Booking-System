@@ -6,10 +6,16 @@ export function normalizeEmail(email: string): string {
 }
 
 export function isValidEmailFormat(email: string): boolean {
-  const domain = email.split('@')[1];
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return false;
+  }
+
+  const [localPart, domain] = email.split('@');
   return (
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-    domain.split('.').every((label) => label.length > 0)
+    !localPart.includes('..') &&
+    domain.split('.').every((label) =>
+      label.length > 0 && !label.startsWith('-') && !label.endsWith('-'),
+    )
   );
 }
 
