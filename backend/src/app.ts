@@ -19,8 +19,8 @@ app.use(express.json());
 
 const users = new UserRepository(dataSource);
 const eventRepository = new EventRepository(dataSource);
-const events = new EventController(new EventService(eventRepository));
-const bookings = new BookingController(new BookingService(dataSource, eventRepository, new BookingRepository()));
+const events = new EventController(new EventService(eventRepository, dataSource));
+const bookings = new BookingController(new BookingService(dataSource, eventRepository, new BookingRepository(dataSource)));
 const jwtSecret = requireJwtSecret();
 const authController = new AuthController(
   new RegistrationService(users),
@@ -35,4 +35,7 @@ app.get('/api/events/search', authenticate(jwtSecret), events.search);
 app.put('/api/events/:id', authenticate(jwtSecret), requireRole('admin'), events.update);
 app.delete('/api/events/:id', authenticate(jwtSecret), requireRole('admin'), events.delete);
 app.post('/api/events/:id/book', authenticate(jwtSecret), bookings.book);
+app.post('/api/events/:id/add-seats', authenticate(jwtSecret), requireRole('admin'), events.addSeats);
+app.get('/api/bookings/me', authenticate(jwtSecret), bookings.history);
+app.post('/api/bookings/:id/cancel', authenticate(jwtSecret), bookings.cancel);
 app.use(errorHandler);
