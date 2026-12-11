@@ -1,4 +1,5 @@
 import { EventInput } from '../dtos/event-input.dto';
+import { EventSearch } from '../dtos/event-search.dto';
 import { Event } from '../entities/event.entity';
 import { EventError } from '../errors/event-error';
 import { EventRepository } from '../repositories/event.repository';
@@ -21,6 +22,10 @@ export class EventService {
 
   listUpcoming(): Promise<Event[]> {
     return this.events.findUpcoming(new Date());
+  }
+
+  search(filters: EventSearch): Promise<Event[]> {
+    return this.events.search(filters, new Date());
   }
 
   async update(id: number, input: EventInput): Promise<Event> {

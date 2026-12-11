@@ -26,6 +26,7 @@ app.post('/api/auth/register', authController.register);
 app.post('/api/auth/login', authController.login);
 app.post('/api/events', authenticate(jwtSecret), requireRole('admin'), events.create);
 app.get('/api/events', authenticate(jwtSecret), events.list);
+app.get('/api/events/search', authenticate(jwtSecret), events.search);
 app.put('/api/events/:id', authenticate(jwtSecret), requireRole('admin'), events.update);
 app.delete('/api/events/:id', authenticate(jwtSecret), requireRole('admin'), events.delete);
 app.use(errorHandler);

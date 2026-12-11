@@ -17,18 +17,9 @@ function stringField(value: unknown, label: string, maxLength: number): string {
   return value.trim();
 }
 
-export function parseEventInput(body: unknown): EventInput {
-  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-    throw new EventError('Event details are required.', 400);
-  }
-  const input = body as Record<string, unknown>;
-  const eventCode = stringField(input.eventCode, 'Event code', 64);
-  const name = stringField(input.name, 'Name', 255);
-  const venue = stringField(input.venue, 'Venue', 255);
-  const category = stringField(input.category, 'Category', 100);
-
-  const dateParts = typeof input.startsAt === 'string'
-    ? /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.exec(input.startsAt)
+export function parseEventDate(value: unknown): Date {
+  const dateParts = typeof value === 'string'
+    ? /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.exec(value)
     : null;
   if (!dateParts) {
     throw new EventError('Date and time must include a timezone.', 400);
@@ -49,14 +40,30 @@ export function parseEventInput(body: unknown): EventInput {
   if (!Number.isFinite(startsAt.getTime())) {
     throw new EventError('Date and time are invalid.', 400);
   }
+  return startsAt;
+}
 
+export function parseTicketPrice(value: unknown): string {
   if (
-    typeof input.ticketPrice !== 'string' ||
-    !/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(input.ticketPrice)
+    typeof value !== 'string' ||
+    !/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(value)
   ) {
     throw new EventError('Ticket price must be a nonnegative amount with at most two decimals.', 400);
   }
-  const ticketPrice = Number(input.ticketPrice).toFixed(2);
+  return Number(value).toFixed(2);
+}
+
+export function parseEventInput(body: unknown): EventInput {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    throw new EventError('Event details are required.', 400);
+  }
+  const input = body as Record<string, unknown>;
+  const eventCode = stringField(input.eventCode, 'Event code', 64);
+  const name = stringField(input.name, 'Name', 255);
+  const venue = stringField(input.venue, 'Venue', 255);
+  const category = stringField(input.category, 'Category', 100);
+  const startsAt = parseEventDate(input.startsAt);
+  const ticketPrice = parseTicketPrice(input.ticketPrice);
 
   if (
     !Number.isSafeInteger(input.availableSeats) ||

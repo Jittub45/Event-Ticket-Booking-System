@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { parseEventId, parseEventInput } from '../dtos/event-input.dto';
+import { parseEventSearch } from '../dtos/event-search.dto';
 import { Event } from '../entities/event.entity';
 import { EventService } from '../services/event.service';
 
@@ -29,6 +30,13 @@ export class EventController {
   list = async (_request: Request, response: Response, next: NextFunction): Promise<void> => {
     try {
       const events = await this.events.listUpcoming();
+      response.json(events.map(eventResponse));
+    } catch (error) { next(error); }
+  };
+
+  search = async (request: Request, response: Response, next: NextFunction): Promise<void> => {
+    try {
+      const events = await this.events.search(parseEventSearch(request.query));
       response.json(events.map(eventResponse));
     } catch (error) { next(error); }
   };

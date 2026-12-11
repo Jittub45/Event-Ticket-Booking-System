@@ -26,7 +26,7 @@ async function createFixtureEvent(token: string, name: string, venue: string, ca
   return response.body.id as number;
 }
 
-async function search(query: Record<string, string> = {}) {
+async function search(query: object = {}) {
   return request(app).get('/api/events/search')
     .set('Authorization', `Bearer ${customerToken}`).query(query);
 }
