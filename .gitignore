@@ -1,0 +1,15 @@
+node_modules/
+backend/dist/
+frontend/dist/
+coverage/
+.npm-cache/
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+Thumbs.db
