@@ -134,6 +134,15 @@ describe('GET /api/events/search', () => {
   });
 
   it.each([
+    { name: '%' },
+    { venue: '_' },
+  ])('treats SQL wildcard characters as literal search text: %j', async (query) => {
+    const response = await search(query);
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  });
+
+  it.each([
     { dateFrom: 'not-a-date' },
     { dateTo: '2030-01-01T12:00:00' },
     { dateFrom: dates[2].toISOString(), dateTo: dates[0].toISOString() },
