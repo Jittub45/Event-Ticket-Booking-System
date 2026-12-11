@@ -29,10 +29,24 @@ export function parseRegisterUserDto(body: unknown): RegisterUserDto {
     throw new RegistrationError('Name, email, and password are required.', 400);
   }
 
+  const normalizedName = name.trim();
   const normalizedEmail = email.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+
+  if (normalizedName.length > 255 || normalizedEmail.length > 255) {
+    throw new RegistrationError('Name or email is too long.', 400);
+  }
+
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    throw new RegistrationError('Password exceeds 72 UTF-8 bytes.', 400);
+  }
+
+  const domain = normalizedEmail.split('@')[1];
+  if (
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
+    domain.split('.').some((label) => !label)
+  ) {
     throw new RegistrationError('A valid email address is required.', 400);
   }
 
-  return { name: name.trim(), email: normalizedEmail, password };
+  return { name: normalizedName, email: normalizedEmail, password };
 }
