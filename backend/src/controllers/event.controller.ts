@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { parseEventId, parseEventInput } from '../dtos/event-input.dto';
 import { parseEventSearch } from '../dtos/event-search.dto';
+import { parseSeatAddition } from '../dtos/add-seats.dto';
 import { Event } from '../entities/event.entity';
 import { EventService } from '../services/event.service';
 
@@ -52,6 +53,13 @@ export class EventController {
     try {
       await this.events.delete(parseEventId(request.params.id));
       response.status(204).end();
+    } catch (error) { next(error); }
+  };
+
+  addSeats = async (request: Request, response: Response, next: NextFunction): Promise<void> => {
+    try {
+      const event = await this.events.addSeats(parseEventId(request.params.id), parseSeatAddition(request.body));
+      response.json(eventResponse(event));
     } catch (error) { next(error); }
   };
 }
