@@ -23,7 +23,7 @@ export class EventController {
 
   create = async (request: Request, response: Response, next: NextFunction): Promise<void> => {
     try {
-      const event = await this.events.create(parseEventInput(request.body));
+      const event = await this.events.create(parseEventInput(request.body), request.publicDemoAdmin);
       response.status(201).json(eventResponse(event));
     } catch (error) { next(error); }
   };
@@ -44,21 +44,21 @@ export class EventController {
 
   update = async (request: Request, response: Response, next: NextFunction): Promise<void> => {
     try {
-      const event = await this.events.update(parseEventId(request.params.id), parseEventInput(request.body));
+      const event = await this.events.update(parseEventId(request.params.id), parseEventInput(request.body), request.publicDemoAdmin);
       response.json(eventResponse(event));
     } catch (error) { next(error); }
   };
 
   delete = async (request: Request, response: Response, next: NextFunction): Promise<void> => {
     try {
-      await this.events.delete(parseEventId(request.params.id));
+      await this.events.delete(parseEventId(request.params.id), request.publicDemoAdmin);
       response.status(204).end();
     } catch (error) { next(error); }
   };
 
   addSeats = async (request: Request, response: Response, next: NextFunction): Promise<void> => {
     try {
-      const event = await this.events.addSeats(parseEventId(request.params.id), parseSeatAddition(request.body));
+      const event = await this.events.addSeats(parseEventId(request.params.id), parseSeatAddition(request.body), request.publicDemoAdmin);
       response.json(eventResponse(event));
     } catch (error) { next(error); }
   };

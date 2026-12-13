@@ -11,6 +11,7 @@ import { BookingCard } from "./components/BookingCard";
 import { EventCard } from "./components/EventCard";
 import { future, when } from "./date";
 import { formatMoney } from "./money";
+import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD } from "./demo-access";
 
 type Page = "events" | "bookings" | "admin";
 type Filters = {
@@ -43,6 +44,8 @@ const emptyEvent: EventInput = {
 
 export default function App() {
   const [registering, setRegistering] = useState(false);
+  const [loginType, setLoginType] = useState<"customer" | "admin">("customer");
+  const [showPassword, setShowPassword] = useState(false);
   const [page, setPage] = useState<Page>("events");
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState("");
@@ -67,6 +70,9 @@ export default function App() {
     setEvents([]);
     setBookings([]);
     setPassword("");
+    setLoginType("customer");
+    setRegistering(false);
+    setShowPassword(false);
     setPage("events");
     setNotice(message);
     setError("");
@@ -128,9 +134,19 @@ export default function App() {
           "POST",
           { email: email.trim(), password },
         );
+        if (result.user.role !== loginType) {
+          throw new Error(
+            result.user.role === "customer"
+              ? "This account is a customer account. Choose Customer Login."
+              : "This account is an administrator account. Choose Admin Login.",
+          );
+        }
         setToken(result.token);
         setUser(result.user);
         setPassword("");
+        setPage(result.user.role === "admin" ? "admin" : "events");
+        if (result.user.role === "admin" && result.user.email === DEMO_ADMIN_EMAIL)
+          setEventInput({ ...emptyEvent, eventCode: "PLAY-" });
         await loadEvents(result.token);
       }
     });
@@ -185,7 +201,7 @@ export default function App() {
       );
       setNotice(editing ? "Event updated." : "Event created.");
       setEditing(null);
-      setEventInput(emptyEvent);
+      setEventInput(user?.email === DEMO_ADMIN_EMAIL ? { ...emptyEvent, eventCode: "PLAY-" } : emptyEvent);
       await loadEvents();
     });
   }
@@ -265,16 +281,29 @@ export default function App() {
                 <span>Manage bookings</span>
               </div>
             </div>
-            <section
-              className="auth-card"
-              aria-label={registering ? "Registration" : "Login"}
-            >
+            <section className="auth-card" aria-label={registering ? "Registration" : "Login"}>
+              <div className="login-options" aria-label="Choose login type">
+                <button type="button" aria-label="Customer Login" className={`login-option ${loginType === "customer" ? "selected" : ""}`}
+                  aria-pressed={loginType === "customer"}
+                  onClick={() => { setLoginType("customer"); setRegistering(false); setError(""); setPassword(""); }}>
+                  <span className="login-option-icon" aria-hidden="true">🎟</span>
+                  <strong>Customer Login</strong>
+                  <small>Explore and book events</small>
+                </button>
+                <button type="button" aria-label="Admin Login" className={`login-option admin-option ${loginType === "admin" ? "selected" : ""}`}
+                  aria-pressed={loginType === "admin"}
+                  onClick={() => { setLoginType("admin"); setRegistering(false); setError(""); setPassword(""); }}>
+                  <span className="login-option-icon" aria-hidden="true">⚙</span>
+                  <strong>Admin Login</strong>
+                  <small>Manage the demo</small>
+                </button>
+              </div>
               <p className="eyebrow">WELCOME TO EVENTLY</p>
-              <h2>{registering ? "Create your account" : "Welcome back"}</h2>
+              <h2>{registering ? "Create your account" : loginType === "admin" ? "Administrator sign in" : "Customer sign in"}</h2>
               <p>
                 {registering
                   ? "Join us and find your next great event."
-                  : "Log in to explore what is coming up."}
+                  : loginType === "admin" ? "Manage events in the fictional demonstration space." : "Log in to explore what is coming up."}
               </p>
               <form onSubmit={auth}>
                 {registering && (
@@ -304,7 +333,7 @@ export default function App() {
                   Password
                   <input
                     required
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     autoComplete={
                       registering ? "new-password" : "current-password"
                     }
@@ -312,11 +341,22 @@ export default function App() {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </label>
+                <button className="password-toggle" type="button" aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide password" : "Show password"}</button>
                 <button className="primary" disabled={busy} type="submit">
-                  {busy ? "Please wait…" : registering ? "Register" : "Log in"}
+                  {busy ? "Signing in…" : registering ? "Register" : loginType === "admin" ? "Sign in as Administrator" : "Sign in as Customer"}
                 </button>
               </form>
-              <p className="auth-switch">
+              {loginType === "admin" && !registering && <aside className="demo-credentials" aria-label="Demo Administrator Credentials">
+                <h3>Demo Administrator Credentials</h3>
+                <p>This public account uses fictional event data. Baseline events are protected.</p>
+                <dl><dt>Email</dt><dd>{DEMO_ADMIN_EMAIL}</dd><dt>Password</dt><dd>{DEMO_ADMIN_PASSWORD}</dd></dl>
+                <div className="demo-actions">
+                  <button type="button" className="secondary" onClick={() => { setEmail(DEMO_ADMIN_EMAIL); setPassword(DEMO_ADMIN_PASSWORD); setError(""); }}>Use Demo Credentials</button>
+                  <button type="button" className="secondary" onClick={() => { void navigator.clipboard.writeText(`Email: ${DEMO_ADMIN_EMAIL}\nPassword: ${DEMO_ADMIN_PASSWORD}`).then(() => setNotice("Demo credentials copied."), () => setError("Copy failed. Select the credentials above.")); }}>Copy credentials</button>
+                </div>
+              </aside>}
+              {loginType === "customer" && <p className="auth-switch">
                 {registering ? "Already have an account?" : "New here?"}{" "}
                 <button
                   onClick={() => {
@@ -327,7 +367,7 @@ export default function App() {
                 >
                   {registering ? "Log in instead" : "Create account"}
                 </button>
-              </p>
+              </p>}
             </section>
           </div>
         ) : (
@@ -478,12 +518,13 @@ export default function App() {
               <div className="admin-grid">
                 <section className="admin-form">
                   <h2>{editing ? "Edit event" : "Create event"}</h2>
+                  {user.email === DEMO_ADMIN_EMAIL && <p className="demo-admin-note">Public demo: create events with a unique PLAY- code. Seeded events are read-only; PLAY- events with bookings are protected.</p>}
                   <form onSubmit={saveEvent}>
                     {(["eventCode", "name", "venue", "category"] as const).map(
                       (key) => (
                         <label className="field" key={key}>
                           {key === "eventCode"
-                            ? "Event code"
+                            ? user.email === DEMO_ADMIN_EMAIL ? "Event code (start with PLAY-)" : "Event code"
                             : key[0].toUpperCase() + key.slice(1)}
                           <input
                             required
@@ -577,6 +618,8 @@ export default function App() {
                           {item.availableSeats} seats · $
                           {formatMoney(item.ticketPrice)}
                         </p>
+                        {user.email === DEMO_ADMIN_EMAIL && !item.eventCode.startsWith("PLAY-") ?
+                          <p className="demo-admin-note">Baseline event · read-only in the public demo</p> :
                         <div className="actions">
                           <button
                             className="secondary"
@@ -625,7 +668,7 @@ export default function App() {
                           >
                             Add seats to {item.name}
                           </button>
-                        </div>
+                        </div>}
                       </article>
                     ))
                   )}

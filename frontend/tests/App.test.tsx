@@ -123,13 +123,15 @@ afterEach(() => vi.unstubAllGlobals());
 
 async function login(email = customer.email) {
   render(<App />);
+  if (account.role === "admin")
+    fireEvent.click(screen.getByRole("button", { name: "Admin Login" }));
   fireEvent.change(screen.getByLabelText("Email"), {
     target: { value: email },
   });
   fireEvent.change(screen.getByLabelText("Password"), {
     target: { value: "SecurePassword123!" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Log in" }));
+  fireEvent.click(screen.getByRole("button", { name: account.role === "admin" ? "Sign in as Administrator" : "Sign in as Customer" }));
   await screen.findByText("Evening Jazz");
 }
 
@@ -171,7 +173,7 @@ describe("required frontend workflows", () => {
       }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Log out" }));
-    expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in as Customer" })).toBeInTheDocument();
   });
 
   it("searches by combined filters and clears them", async () => {
@@ -292,7 +294,7 @@ describe("required frontend workflows", () => {
     fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "Secret-Do-Not-Show" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Log in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in as Customer" }));
     expect(await screen.findByText("Invalid credentials.")).toBeInTheDocument();
     expect(document.body.textContent).not.toContain("Secret-Do-Not-Show");
   });
@@ -304,7 +306,7 @@ describe("required frontend workflows", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "My bookings" }));
     expect(await screen.findByText(/session expired/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in as Customer" })).toBeInTheDocument();
   });
 
   it("creates an event using the admin API", async () => {

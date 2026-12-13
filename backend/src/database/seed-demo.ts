@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
 import { Event } from '../entities/event.entity';
 import { User } from '../entities/user.entity';
+import { PUBLIC_DEMO_ADMIN_EMAIL, PUBLIC_DEMO_ADMIN_PASSWORD } from '../middleware/public-demo-admin';
 
 const fictionalEvents = [
   { eventCode: 'DEMO-JAZZ', name: 'Harbor Jazz Night', venue: 'River Hall', category: 'Music', daysAhead: 30, ticketPrice: '35.00', availableSeats: 120 },
@@ -41,4 +42,17 @@ export async function seedDemo(dataSource: DataSource, adminEmail: string, admin
       }));
     }
   });
+}
+
+export async function seedPublicDemoAdmin(dataSource: DataSource): Promise<void> {
+  const users = dataSource.getRepository(User);
+  const existing = await users.findOneBy({ email: PUBLIC_DEMO_ADMIN_EMAIL });
+  if (existing) {
+    if (existing.role !== 'admin') throw new Error('Public demo email belongs to a non-admin account.');
+    return;
+  }
+  const passwordHash = await bcrypt.hash(PUBLIC_DEMO_ADMIN_PASSWORD, 12);
+  await users.save(users.create({
+    name: 'Public Demo Administrator', email: PUBLIC_DEMO_ADMIN_EMAIL, passwordHash, role: 'admin',
+  }));
 }
