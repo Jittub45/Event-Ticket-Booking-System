@@ -14,6 +14,8 @@ Status key: **verified** means the requirement has direct implementation and ver
 
 The seven unresolved mandatory rows are explained individually below the traceability table. The full technical rerun on 2026-12-13 passed 154 backend, 12 frontend, and four browser tests; backend and frontend builds; backend test TypeScript; and all three isolated migration apply/reverse checks. Current dependency audits found zero backend production and frontend findings and **19 moderate backend development-only findings**. The redesigned README embeds 18 distinct screenshots and eight Mermaid diagrams; image/document paths and anchors resolved, and all diagrams parsed.
 
+The later deployment-preparation rerun passed **157 backend, 13 frontend, and four desktop/mobile browser tests (174 total)**, plus both builds and backend test TypeScript. A production-style server start, migration, fictional seed, health, CORS, booking, cancellation, and restart-persistence check passed against a new temporary MySQL database. These checks do not establish a public deployment; [deployment status](docs/DEPLOYMENT.md) remains **prepared, not live verified**. The 17-of-24 mandatory status is unchanged because the seven outstanding rows below still need historical or personal evidence.
+
 | PDF requirement (mandatory unless stated) | Implementation | Verification | Commit | Status |
 | --- | --- | --- | --- | --- |
 | Backend REST API using one permitted technology; persistent database | `backend/src/app.ts`, `backend/src/database/data-source.ts` (Node.js, TypeScript, Express, MySQL, TypeORM) | 154 Jest/Supertest tests use isolated MySQL; fresh clone applied all three migrations to a new database | `604fbf4`, `188de74`, `2888492`, `55a1f2f` | Verified |
@@ -51,6 +53,6 @@ The seven unresolved mandatory rows are explained individually below the traceab
 6. **Complete AI histories:** one completed original Codex session is present. The active session must be exported after it ends, and the user must supply every assessment-related ChatGPT conversation in its original form.
 7. **Fresh submission and originality:** the root commit date is known, but the assessment receipt date is not. Local review cannot independently prove that no source was copied from another repository.
 
-Optional PDF item: a deployed live application link earns brownie points. Deployment is not required for completion.
+Optional PDF item: a deployed live application link earns brownie points. Deployment is not required for completion. As of 2026-12-13, cloud accounts and public URLs have not been verified; the optional item remains open even though its local integration rehearsal passed.
 
 Submission path chosen: keep the repository private and create `<full-name>.bundle` from all committed refs; verify it before the user uploads it. The PDF specifies a public GitHub link as the alternative. Uploading or submitting remains the user's action.
