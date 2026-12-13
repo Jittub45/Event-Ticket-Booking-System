@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | React frontend | <https://event-ticket-booking-system-rosy.vercel.app> | Production Vercel build ready; public browser login and customer workflow passed. |
 | Express REST API | <https://event-ticket-booking-system-production-bd7eb5cd.up.railway.app> | Railway deployment active; public `GET /health` returned `200 {"status":"ok"}`. |
-| MySQL | Railway MySQL, private service with `mysql-volume` | Five fictional upcoming events were returned from the migrated, seeded database. Customer bookings and cancellation persisted across requests. |
+| MySQL | Railway MySQL, private service with `mysql-volume` | Migration history contains all three TypeORM migrations. Five fictional events and customer bookings persisted across deployment. |
 
 The GitHub repository remains private. Vercel was deployed through the authenticated CLI from `frontend/`; its GitHub integration was not granted repository access. The backend is connected to private GitHub `main` through Railway. PR #16 fixed Railway's private MySQL authentication handshake after a failing regression test. The first deployment failed with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`; the fixed deployment passed its health check.
 
@@ -22,20 +22,21 @@ Railway API service: repository root `/backend`; build `npm ci && npm run build`
 | `RUN_MIGRATIONS`, `SEED_DEMO` | `true` at startup. |
 | `CORS_ORIGIN` | `https://event-ticket-booking-system-rosy.vercel.app` exactly, without a trailing slash. |
 
-The backend runs all three TypeORM migrations before listening. `GET /health` queries MySQL, so its successful public response verifies database connectivity; the five seeded events and customer booking demonstrate the migrated tables. Seeding creates an administrator and five upcoming fictional events if absent. It does not reset edited events, booked seats, or stored password hashes on restart. Public registration always assigns `customer`.
+The backend runs all three TypeORM migrations before listening. The cloud MySQL viewer showed the `users`, `events`, `bookings`, and `migrations` tables, with `CreateUsers20261211000000`, `CreateEvents20261211000001`, and `CreateBookings20261211000002` recorded. `GET /health` queries MySQL, and the five seeded events and customer booking demonstrate usable migrated tables. The `users` table showed the fictional demonstration administrator with role `admin`. Seeding creates an administrator and five upcoming fictional events if absent. It does not reset edited events, booked seats, or stored password hashes on restart. Public registration always assigns `customer`.
 
 Vercel Production has `VITE_API_BASE_URL=https://event-ticket-booking-system-production-bd7eb5cd.up.railway.app/api` as a public build configuration value. `frontend/vercel.json` handles SPA navigation. Vite embeds the API URL during the production build, so a changed API domain requires a new Vercel deployment. The production alias was publicly accessible in Chrome. The CLI deployment also reported authentication protection for its unique immutable URL; the public production alias was checked separately and opened without a Vercel sign-in.
 
 ## Verification completed
 
-- Railway deployed merge commit `4177f99` (PR #16). Its API and MySQL services showed Online; the deployment showed Active and successful health checks.
+- Railway deployed merge commit `4177f99` (PR #16), then merge commit `761c554` (PR #17). Its API and MySQL services showed Online; the latest deployment showed Active and successful health checks.
 - Public HTTPS `/health` returned `200 {"status":"ok"}`. A live request from the Vercel origin received the exact `Access-Control-Allow-Origin` header.
 - A synthetic customer registered and logged in; the API returned five upcoming events and search found the selected event. A zero-ticket booking returned 400. A valid booking returned 201 and reduced available seats by one. Booking history contained it; cancellation returned 200 and restored the seat count; a repeat cancellation returned 409. A customer admin request returned 403 and an unauthenticated event request returned 401.
 - In the public Vercel page, the same synthetic customer logged in, searched events, booked a ticket, saw it in My Bookings, confirmed cancellation, and saw its status become `CANCELLED`.
 - Chrome's iPhone 16 emulation at 393 × 852 rendered the live booking history and event search in stacked mobile columns without visible horizontal clipping.
+- After PR #17 redeployed, the synthetic customer's login and booking history still worked and both cancelled booking records remained, verifying persistence across the cloud redeployment.
 - Local final rerun: 160 backend, 13 frontend, four browser tests; backend and frontend builds and backend test TypeScript passed. See [executed test report](TEST_REPORT.md).
 
-**Still open:** direct live administrator login and create/edit/delete/add-seats browser/API smoke; independent cloud restart persistence test. Local isolated-MySQL suites already exercise these flows. The owner must use the Railway-held demonstration password to log in to the public frontend and hand control back for the live admin browser check. Do not send the password in chat or commit it. The account was created by the seed path, but this alone does not prove that its unknown password can log in.
+**Still open:** direct live administrator login and create/edit/delete/add-seats browser/API smoke. Local isolated-MySQL suites already exercise these flows. The owner must use the Railway-held demonstration password to log in to the public frontend and hand control back for the live admin browser check. Do not send the password in chat or commit it. The account was created by the seed path, but this alone does not prove that its unknown password can log in.
 
 ## Cost and keeping the demo at ₹0
 
