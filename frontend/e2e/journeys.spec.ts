@@ -68,11 +68,12 @@ test("customer and admin journeys use the live API and isolated MySQL database",
       throw new Error("Admin fixture insertion did not return an ID.");
     await page.goto("/");
     await shot("login");
+    await page.getByRole("button", { name: "Admin Login" }).click();
     await page.getByLabel("Email").fill(adminEmail);
-    await page.getByLabel("Password").fill(secretPassword);
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await page.getByLabel("Password", { exact: true }).fill(secretPassword);
+    await page.getByRole("button", { name: "Sign in as Administrator" }).click();
     await expect(
-      page.getByRole("heading", { name: "Upcoming events" }),
+      page.getByRole("heading", { name: "Admin dashboard" }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Admin", exact: true }).click();
     await expect(
@@ -100,7 +101,7 @@ test("customer and admin journeys use the live API and isolated MySQL database",
     await shot("registration");
     await page.getByLabel("Name", { exact: true }).fill("Taylor Customer");
     await page.getByLabel("Email").fill(customerEmail);
-    await page.getByLabel("Password").fill(secretPassword);
+    await page.getByLabel("Password", { exact: true }).fill(secretPassword);
     await page.getByRole("button", { name: "Register" }).click();
     await expect(page.getByText(/account created/i)).toBeVisible();
     const [registered] = await connection.query(
@@ -110,8 +111,8 @@ test("customer and admin journeys use the live API and isolated MySQL database",
     if (registered.length !== 1)
       throw new Error("Could not identify registered test customer.");
     await page.getByLabel("Email").fill(customerEmail);
-    await page.getByLabel("Password").fill(secretPassword);
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await page.getByLabel("Password", { exact: true }).fill(secretPassword);
+    await page.getByRole("button", { name: "Sign in as Customer" }).click();
     await expect(
       page.getByRole("heading", { name: "Winter Jazz" }),
     ).toBeVisible();
@@ -142,9 +143,10 @@ test("customer and admin journeys use the live API and isolated MySQL database",
     await shot("cancelled-booking");
 
     await page.getByRole("button", { name: "Log out" }).click();
+    await page.getByRole("button", { name: "Admin Login" }).click();
     await page.getByLabel("Email").fill(adminEmail);
-    await page.getByLabel("Password").fill(secretPassword);
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await page.getByLabel("Password", { exact: true }).fill(secretPassword);
+    await page.getByRole("button", { name: "Sign in as Administrator" }).click();
     await page.getByRole("button", { name: "Admin", exact: true }).click();
     await page.getByLabel("Event code").fill(secondCode);
     await page.getByLabel("Name", { exact: true }).fill("Spring Stage");
@@ -174,16 +176,17 @@ test("customer and admin journeys use the live API and isolated MySQL database",
     await shot("admin-updated-event");
     await page.getByRole("button", { name: "Log out" }).click();
     await page.getByLabel("Email").fill(customerEmail);
-    await page.getByLabel("Password").fill(secretPassword);
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await page.getByLabel("Password", { exact: true }).fill(secretPassword);
+    await page.getByRole("button", { name: "Sign in as Customer" }).click();
     await expect(
       page.getByRole("heading", { name: "Late Stage" }),
     ).toBeVisible();
     await expect(page.getByText("7 seats left")).toBeVisible();
     await page.getByRole("button", { name: "Log out" }).click();
+    await page.getByRole("button", { name: "Admin Login" }).click();
     await page.getByLabel("Email").fill(adminEmail);
-    await page.getByLabel("Password").fill(secretPassword);
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await page.getByLabel("Password", { exact: true }).fill(secretPassword);
+    await page.getByRole("button", { name: "Sign in as Administrator" }).click();
     await page.getByRole("button", { name: "Admin", exact: true }).click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Delete Late Stage" }).click();

@@ -204,6 +204,7 @@ nav button:hover {
 .demo-credentials dt { font-weight: 800; }
 .demo-credentials dd { font-family: ui-monospace, monospace; }
 .demo-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
+.demo-admin-note { margin: 0.6rem 0 1rem; color: #675a78; font-size: 0.87rem; line-height: 1.5; }
 .auth-card h2 {
   margin-top: 0.5rem;
   font-size: 2rem;
@@ -576,12 +577,17 @@ footer {
     font-size: 0.78rem;
   }
   .hero h1 {
-    font-size: 3.2rem;
+    font-size: 2.5rem;
   }
+  .hero-pills { display: none; }
+  .auth-layout { gap: 1rem; }
   .auth-card {
-    padding: 1.5rem;
+    padding: 1.1rem;
   }
-  .login-options { grid-template-columns: 1fr; }
+  .login-options { gap: 0.55rem; }
+  .login-option { padding: 0.75rem; }
+  .login-option strong { font-size: 0.85rem; }
+  .login-option small { font-size: 0.72rem; }
   .filter-grid,
   .event-grid {
     grid-template-columns: 1fr;

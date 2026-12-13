@@ -6,6 +6,7 @@ import { dataSource } from './database/data-source';
 import { errorHandler } from './middleware/error-handler';
 import { authenticate, requireRole } from './middleware/authentication';
 import { allowConfiguredOrigin } from './middleware/cors';
+import { markPublicDemoAdmin } from './middleware/public-demo-admin';
 import { UserRepository } from './repositories/user.repository';
 import { EventRepository } from './repositories/event.repository';
 import { BookingRepository } from './repositories/booking.repository';
@@ -44,13 +45,13 @@ const authController = new AuthController(
 
 app.post('/api/auth/register', authController.register);
 app.post('/api/auth/login', authController.login);
-app.post('/api/events', authenticate(jwtSecret), requireRole('admin'), events.create);
+app.post('/api/events', authenticate(jwtSecret), requireRole('admin'), markPublicDemoAdmin, events.create);
 app.get('/api/events', authenticate(jwtSecret), events.list);
 app.get('/api/events/search', authenticate(jwtSecret), events.search);
-app.put('/api/events/:id', authenticate(jwtSecret), requireRole('admin'), events.update);
-app.delete('/api/events/:id', authenticate(jwtSecret), requireRole('admin'), events.delete);
+app.put('/api/events/:id', authenticate(jwtSecret), requireRole('admin'), markPublicDemoAdmin, events.update);
+app.delete('/api/events/:id', authenticate(jwtSecret), requireRole('admin'), markPublicDemoAdmin, events.delete);
 app.post('/api/events/:id/book', authenticate(jwtSecret), bookings.book);
-app.post('/api/events/:id/add-seats', authenticate(jwtSecret), requireRole('admin'), events.addSeats);
+app.post('/api/events/:id/add-seats', authenticate(jwtSecret), requireRole('admin'), markPublicDemoAdmin, events.addSeats);
 app.get('/api/bookings/me', authenticate(jwtSecret), bookings.history);
 app.post('/api/bookings/:id/cancel', authenticate(jwtSecret), bookings.cancel);
 app.use(errorHandler);

@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { app } from './app';
 import { dataSource } from './database/data-source';
-import { seedDemo } from './database/seed-demo';
+import { seedDemo, seedPublicDemoAdmin } from './database/seed-demo';
 
 const port = Number(process.env.PORT ?? 3000);
 
@@ -12,6 +12,7 @@ async function start(): Promise<void> {
     if (process.env.SEED_DEMO === 'true') {
       await seedDemo(dataSource, process.env.DEMO_ADMIN_EMAIL ?? '', process.env.DEMO_ADMIN_PASSWORD ?? '');
     }
+    if (process.env.PUBLIC_DEMO_ADMIN_ENABLED === 'true') await seedPublicDemoAdmin(dataSource);
     app.listen(port, () => console.info(`Server listening on port ${port}`));
   } catch (error: unknown) {
     const code =

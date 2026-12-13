@@ -70,6 +70,9 @@ export default function App() {
     setEvents([]);
     setBookings([]);
     setPassword("");
+    setLoginType("customer");
+    setRegistering(false);
+    setShowPassword(false);
     setPage("events");
     setNotice(message);
     setError("");
@@ -142,6 +145,8 @@ export default function App() {
         setUser(result.user);
         setPassword("");
         setPage(result.user.role === "admin" ? "admin" : "events");
+        if (result.user.role === "admin" && result.user.email === DEMO_ADMIN_EMAIL)
+          setEventInput({ ...emptyEvent, eventCode: "PLAY-" });
         await loadEvents(result.token);
       }
     });
@@ -196,7 +201,7 @@ export default function App() {
       );
       setNotice(editing ? "Event updated." : "Event created.");
       setEditing(null);
-      setEventInput(emptyEvent);
+      setEventInput(user?.email === DEMO_ADMIN_EMAIL ? { ...emptyEvent, eventCode: "PLAY-" } : emptyEvent);
       await loadEvents();
     });
   }
@@ -281,14 +286,14 @@ export default function App() {
                 <button type="button" aria-label="Customer Login" className={`login-option ${loginType === "customer" ? "selected" : ""}`}
                   aria-pressed={loginType === "customer"}
                   onClick={() => { setLoginType("customer"); setRegistering(false); setError(""); setPassword(""); }}>
-                  <span className="login-option-icon" aria-hidden="true">♟</span>
+                  <span className="login-option-icon" aria-hidden="true">🎟</span>
                   <strong>Customer Login</strong>
                   <small>Explore and book events</small>
                 </button>
                 <button type="button" aria-label="Admin Login" className={`login-option admin-option ${loginType === "admin" ? "selected" : ""}`}
                   aria-pressed={loginType === "admin"}
                   onClick={() => { setLoginType("admin"); setRegistering(false); setError(""); setPassword(""); }}>
-                  <span className="login-option-icon" aria-hidden="true">✦</span>
+                  <span className="login-option-icon" aria-hidden="true">⚙</span>
                   <strong>Admin Login</strong>
                   <small>Manage the demo</small>
                 </button>
@@ -513,12 +518,13 @@ export default function App() {
               <div className="admin-grid">
                 <section className="admin-form">
                   <h2>{editing ? "Edit event" : "Create event"}</h2>
+                  {user.email === DEMO_ADMIN_EMAIL && <p className="demo-admin-note">Public demo: create events with a unique PLAY- code. Seeded events are read-only; PLAY- events with bookings are protected.</p>}
                   <form onSubmit={saveEvent}>
                     {(["eventCode", "name", "venue", "category"] as const).map(
                       (key) => (
                         <label className="field" key={key}>
                           {key === "eventCode"
-                            ? "Event code"
+                            ? user.email === DEMO_ADMIN_EMAIL ? "Event code (start with PLAY-)" : "Event code"
                             : key[0].toUpperCase() + key.slice(1)}
                           <input
                             required
@@ -612,6 +618,8 @@ export default function App() {
                           {item.availableSeats} seats · $
                           {formatMoney(item.ticketPrice)}
                         </p>
+                        {user.email === DEMO_ADMIN_EMAIL && !item.eventCode.startsWith("PLAY-") ?
+                          <p className="demo-admin-note">Baseline event · read-only in the public demo</p> :
                         <div className="actions">
                           <button
                             className="secondary"
@@ -660,7 +668,7 @@ export default function App() {
                           >
                             Add seats to {item.name}
                           </button>
-                        </div>
+                        </div>}
                       </article>
                     ))
                   )}
