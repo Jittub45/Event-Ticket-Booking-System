@@ -4,6 +4,16 @@ Source: all four pages of `docs/Event Ticket Booking System Incubyte Assessment.
 
 Status key: **verified** means the requirement has direct implementation and verification evidence; **partial** or **pending** means that evidence or a required personal deliverable is still missing. The final audit found 17 verified rows and seven partial/pending rows. Commit IDs refer to published history or the final audit branch as applicable.
 
+| Category | Rows | Meaning |
+| --- | ---: | --- |
+| Fully verified | 17 | Direct implementation and executed evidence are present. |
+| Historical exceptions | 2 | Initial login TDD chronology and past AI trailer formatting cannot be retroactively made compliant. |
+| Awaiting the developer | 3 | Personal AI reflection, complete ChatGPT exports, and assessment receipt/originality confirmation are unavailable locally. |
+| Partially compliant deliverables | 2 | Comprehensive README and bundle remain provisional because mandatory personal material is outstanding. |
+| Optional | 1 | Live deployment is offered for extra credit, not required. |
+
+The seven unresolved mandatory rows are explained individually below the traceability table. The full technical rerun on 2026-12-13 passed 154 backend, 12 frontend, and four browser tests; backend and frontend builds; backend test TypeScript; and all three isolated migration apply/reverse checks. Current dependency audits found zero backend production and frontend findings and **19 moderate backend development-only findings**. The redesigned README embeds 18 distinct screenshots and eight Mermaid diagrams; image/document paths and anchors resolved, and all diagrams parsed.
+
 | PDF requirement (mandatory unless stated) | Implementation | Verification | Commit | Status |
 | --- | --- | --- | --- | --- |
 | Backend REST API using one permitted technology; persistent database | `backend/src/app.ts`, `backend/src/database/data-source.ts` (Node.js, TypeScript, Express, MySQL, TypeORM) | 154 Jest/Supertest tests use isolated MySQL; fresh clone applied all three migrations to a new database | `604fbf4`, `188de74`, `2888492`, `55a1f2f` | Verified |
