@@ -8,6 +8,8 @@ import { Booking } from '../entities/booking.entity';
 import { CreateBookings20261211000002 } from './migrations/20261211000002-create-bookings';
 
 const databaseHost = process.env.DB_HOST ?? 'localhost';
+const trustedPrivateHost = ['localhost', '127.0.0.1', '::1'].includes(databaseHost)
+  || databaseHost.endsWith('.railway.internal');
 
 export const dataSource = new DataSource({
   type: 'mysql',
@@ -18,7 +20,7 @@ export const dataSource = new DataSource({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   extra: {
-    allowPublicKeyRetrieval: ['localhost', '127.0.0.1', '::1'].includes(databaseHost),
+    allowPublicKeyRetrieval: trustedPrivateHost,
   },
   entities: [User, Event, Booking],
   migrations: [CreateUsers20261211000000, CreateEvents20261211000001, CreateBookings20261211000002],
