@@ -71,6 +71,6 @@ Actual screenshots for login, registration, dashboard, search, booking, My Booki
 
 ## Remaining submission items
 
-One completed original Codex session file from 2026-12-11 has been copied byte-for-byte into `prompts/` and matched to its source by SHA-256. The active 2026-12-13 Codex session cannot be complete until this session ends. The original ChatGPT conversations are not available through the local Codex session store and need manual export. The user's own reflection for the `My AI Usage` README section is also pending. These mandatory items prevent a claim of full submission completion.
+One completed original Codex session file from 2026-12-11 has been copied byte-for-byte into `prompts/` and matched to its source by SHA-256. A valid JSONL snapshot of the active 2026-12-13 Codex session is present, but must be refreshed after this session ends. The original ChatGPT conversations are not available through the local Codex session store and need manual export. The user's own reflection for the `My AI Usage` README section is also pending. These mandatory items prevent a claim of full submission completion.
 
 The commit-message review found eight GitHub-generated merges (#1–#8) without AI trailers and two earlier authored commits (`02f1725`, `27d7929`) with only one blank line before their AI trailers. These published commits were not rewritten. Later authored commits and merge #9 use the required spacing.
