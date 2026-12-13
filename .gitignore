@@ -8,6 +8,10 @@ docs/Event Ticket Booking System Incubyte Assessment.pdf
 Jitendra-Kumar.bundle
 .npm-cache/
 *.log
+*.tmp
+*.bak
+*.orig
+/tmp/
 .env
 .env.*
 !.env.example

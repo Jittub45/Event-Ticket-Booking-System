@@ -1,5 +1,30 @@
 # Executed test report
 
+## Final project cleanup and documentation verification, 2026-12-13
+
+The repository began this pass with **102 tracked files** (excluding Git internals, dependencies, and generated output). Eight zero-byte `.gitkeep` placeholders were removed from already populated directories, leaving **94 tracked files** before documentation commits. No required empty files or unused empty directories remained. Four ignored local audit server logs were also removed. The README now embeds **18 distinct real screenshots** in 19 placements (the dashboard is also the hero image). All 22 local image/document references and table-of-contents anchors resolved. All eight Mermaid diagrams passed the Mermaid parser in a temporary Node/jsdom validation environment; browser rendering was not separately checked in GitHub.
+
+The post-cleanup backend and frontend builds, backend test TypeScript check, **154 backend tests**, and **12 frontend tests** passed again. Coverage remained at the measured values below. The post-cleanup browser suite passed **4/4** desktop and mobile journeys. All three migrations applied and reversed in an isolated temporary database. The development database stayed at **2 users, 0 events, 0 bookings** and the isolated test database stayed at **25, 0, 0** before and after browser tests. The README source and these tests are unchanged by later documentation edits.
+
+| Removed file | Reason |
+| --- | --- |
+| `backend/src/controllers/.gitkeep` | Directory contains controllers. |
+| `backend/src/dtos/.gitkeep` | Directory contains validation DTOs. |
+| `backend/src/entities/.gitkeep` | Directory contains TypeORM entities. |
+| `backend/src/middleware/.gitkeep` | Directory contains authentication and error middleware. |
+| `backend/src/repositories/.gitkeep` | Directory contains repositories. |
+| `backend/src/services/.gitkeep` | Directory contains services. |
+| `backend/src/tests/.gitkeep` | Directory contains tests. |
+| `prompts/.gitkeep` | Directory contains original Codex JSONL files. |
+| `backend/audit-backend.err.log`, `backend/audit-backend.out.log` | Ignored local audit server logs. |
+| `frontend/audit-frontend.err.log`, `frontend/audit-frontend.out.log` | Ignored local audit server logs. |
+
+No directory was removed. No zero-byte file was retained as required. Imports, build configuration, migrations, and runtime paths did not reference the placeholders. The audit logs were ignored, untracked, and contained no assessment evidence. Generated build output, dependencies, original prompts, screenshots, database records, and Git history were preserved.
+
+### Cleaned-branch fresh-clone rerun
+
+Committed branch `chore/final-project-cleanup` was cloned with `git clone --no-local` to a new temporary path. In that clone, both `npm.cmd install` commands and both builds passed. An independently created `event_ticket_booking_final_audit_20261213` database received all three migrations; the cloned backend started on port 3101, Vite served HTTP **200** on port 5174, and its protected API proxy returned the expected HTTP **401** without a JWT. The clone then used the README's standard safety configuration for tests and passed **154 backend**, **12 frontend**, and **four desktop/mobile browser** tests, backend test TypeScript, and the three-migration apply/reverse round trip. Backend and frontend coverage matched the table below. This is a new clone of the cleaned branch, separate from the earlier 2026-12-13 audit clone. The development database remained **2, 0, 0** and the isolated test database **25, 0, 0** after both browser runs.
+
 Dates: 2026-12-11 and final independent rerun on 2026-12-13. Environment: Windows, Node.js 24, MySQL 8.0.46, installed Chrome. Results below were observed by running the commands; they are not estimates.
 
 ## Automated suites
@@ -63,7 +88,7 @@ The 60 commits present at the initial history scan and 454 uniquely named object
 - Development database before and after: **2 users, 0 events, 0 bookings**. The event and booking migrations were applied to development once, preserving both preexisting users; no automated test targets development.
 - `backend/.env` is ignored. The assessment PDF is ignored and excluded from commits. No test prints connection credentials or JWT secrets.
 - `npm.cmd audit --omit=dev --audit-level=moderate`: **0 vulnerabilities** for backend production dependencies; frontend production and full audits: **0 vulnerabilities**.
-- Backend full audit on 2026-12-13: **18 moderate findings** in development-only transitive Jest tooling (`glob` and `minimatch` dependency paths). npm reports a forced Jest version change for the root findings. No forced dependency change was applied. The 2026-12-11 audit had reported 19 moderate findings.
+- Backend full audit on the final 2026-12-13 rerun: **19 moderate findings** in development-only transitive Jest tooling (`glob` and `minimatch` dependency paths). No forced dependency change was applied. Backend production and frontend full audits each reported **0** findings. An earlier 2026-12-13 audit had reported 18 moderate findings; the current result is used here and in the README.
 
 ## Browser evidence
 
