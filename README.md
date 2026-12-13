@@ -2,9 +2,9 @@
 
 **A responsive event marketplace backed by a transactional REST API.** Customers discover upcoming events, reserve seats, track bookings, and cancel eligible reservations. Administrators manage events and capacity. The application was built for the Incubyte TDD kata with React, Express, TypeORM, and persistent MySQL.
 
-![Backend: 157 tests passing](https://img.shields.io/badge/backend-157%20tests%20passing-176b5e) ![Frontend: 13 tests passing](https://img.shields.io/badge/frontend-13%20tests%20passing-176b5e) ![Browser: 4 tests passing](https://img.shields.io/badge/browser-4%20tests%20passing-176b5e) ![Backend statement coverage: 93.96%](https://img.shields.io/badge/backend%20statements-93.96%25-176b5e) ![Frontend statement coverage: 91.76%](https://img.shields.io/badge/frontend%20statements-91.76%25-176b5e)
+![Backend: 160 tests passing](https://img.shields.io/badge/backend-160%20tests%20passing-176b5e) ![Frontend: 13 tests passing](https://img.shields.io/badge/frontend-13%20tests%20passing-176b5e) ![Browser: 4 tests passing](https://img.shields.io/badge/browser-4%20tests%20passing-176b5e) ![Backend statement coverage: 93.97%](https://img.shields.io/badge/backend%20statements-93.97%25-176b5e) ![Frontend statement coverage: 91.76%](https://img.shields.io/badge/frontend%20statements-91.76%25-176b5e)
 
-**Deployment:** [Hosting plan and verified local rehearsal](docs/DEPLOYMENT.md). The Railway MySQL and API services and a Vercel project are configured; public live URLs are pending private credential setup, deployment, and end-to-end verification.
+**[Open the Live Demo](https://event-ticket-booking-system-rosy.vercel.app)** · [Backend health](https://event-ticket-booking-system-production-bd7eb5cd.up.railway.app/health) · [Deployment and cost details](docs/DEPLOYMENT.md). Public customer workflows and the mobile layout passed live checks with persistent Railway MySQL. Live administrator checks remain open; see the deployment report.
 
 ![Evently upcoming events dashboard showing a real test event, search fields, available seats, and a booking control](docs/screenshots/desktop-event-dashboard.png)
 
@@ -424,7 +424,7 @@ npm.cmd run build
 npm.cmd run dev
 ```
 
-Open the URL printed by Vite, normally `http://127.0.0.1:5173`. Vite proxies `/api` to port 3000. If the backend uses another port, set `$env:API_PROXY_TARGET = 'http://127.0.0.1:<port>'` before starting Vite. Production hosting must route `/api` to the backend on the same origin or through an equivalent reverse proxy.
+Open the URL printed by Vite, normally `http://127.0.0.1:5173`. Vite proxies `/api` to port 3000. If the backend uses another port, set `$env:API_PROXY_TARGET = 'http://127.0.0.1:<port>'` before starting Vite. The Vercel build uses `VITE_API_BASE_URL` to call the Railway API across origins; Railway allows only the configured Vercel origin.
 
 ### 4. Admin provisioning
 
@@ -452,11 +452,11 @@ Replace the example email and require `ROW_COUNT()` to equal **1**. Log out and 
 
 | Check | Latest verified result |
 | --- | --- |
-| Backend Jest and Supertest | **157 / 157** across 11 suites |
+| Backend Jest and Supertest | **160 / 160** across 11 suites |
 | Frontend Vitest and React Testing Library | **13 / 13** across 2 suites |
 | Playwright desktop/mobile customer and security journeys | **4 / 4** |
-| Combined automated tests | **174 / 174** |
-| Backend statements / branches / functions / lines | **93.96% / 88.46% / 93.75% / 94.12%** |
+| Combined automated tests | **177 / 177** |
+| Backend statements / branches / functions / lines | **93.97% / 88.54% / 93.75% / 94.13%** |
 | Frontend statements / branches / functions / lines | **91.76% / 90.62% / 89.85% / 92.07%** |
 | Backend and frontend builds; backend test TypeScript | Passed |
 | Three migration apply/reverse round trip | Passed in a temporary database |
@@ -549,7 +549,7 @@ The [`prompts/` directory](prompts/) contains one complete original-format Codex
 | Admin role changes | Existing JWTs retain their issued role until expiry; log in again after provisioning or changing a role. |
 | Backend development dependencies | 19 moderate transitive Jest findings in the current audit; production dependencies have 0 reported findings. |
 | Historical signed URL | The original 2026-12-11 Codex transcript included an AWS signed PDF URL with an access-key identifier, session token, and signature. It expired on 2026-12-10 at 20:24:17 UTC by its one-hour validity. No long-lived signing secret was found in that URL, and the expired link alone does not justify credential rotation. The current JSONL copy redacts only those fields; the earlier published Git blob remains because history was not rewritten. No request to the historical URL was made. |
-| Deployment | Public deployment is pending cloud account authorization and live verification; the PDF lists it as optional. See [deployment notes](docs/DEPLOYMENT.md). |
+| Deployment | The public customer demo, mobile layout, API, and persistent Railway MySQL passed live checks. Live administrator checks remain open. The PDF lists deployment as optional. See [deployment notes](docs/DEPLOYMENT.md). |
 | Submission bundle | Local bundle is provisional until the missing mandatory material is added, committed, and the bundle is regenerated. |
 
 **Supporting evidence:** [requirements traceability](REQUIREMENTS.md) · [executed test report](docs/TEST_REPORT.md) · [deployment notes](docs/DEPLOYMENT.md) · [18 application screenshots](docs/screenshots/) · [original Codex session files and pending export location](prompts/).
