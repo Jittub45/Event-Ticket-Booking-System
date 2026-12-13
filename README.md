@@ -504,7 +504,7 @@ The [executed test report](docs/TEST_REPORT.md) records actual commands, coverag
 - DTOs validate IDs, timestamps with timezones, seat counts, decimal prices, and request shape. Database calls use TypeORM parameters; search wildcard characters are escaped.
 - MySQL unique indexes and foreign keys protect email, event code, and booking references. Transactional row locks prevent overselling and double seat restoration.
 - `backend/.env` is ignored; no credentials are committed. Tests redirect to a separate database and preserve preexisting rows.
-- Production dependency audits reported **0 vulnerabilities**. The full backend audit reported **18 moderate findings** in development-only transitive Jest tooling (`glob`/`minimatch` paths). npm proposed a forced Jest version change for root findings, so no forced upgrade was applied. The frontend full audit reported **0 vulnerabilities**.
+- Production dependency audits reported **0 vulnerabilities**. The current full backend audit reported **19 moderate findings** in development-only transitive Jest tooling (`glob`/`minimatch` paths). No forced dependency upgrade was applied. The frontend full audit reported **0 vulnerabilities**.
 
 ## My AI Usage
 
@@ -544,7 +544,7 @@ The [`prompts/` directory](prompts/) contains one complete original Codex JSONL 
 | Personal reflection and AI history | Developer reflection, ChatGPT exports, and final refresh of the active Codex session are outstanding. |
 | Assessment receipt and originality | Root commit was 2026-12-11 11:55:36 +05:30; receipt timing and originality require the developer's confirmation. |
 | Admin role changes | Existing JWTs retain their issued role until expiry; log in again after provisioning or changing a role. |
-| Backend development dependencies | 18 moderate transitive Jest findings; production dependencies have 0 reported findings. |
+| Backend development dependencies | 19 moderate transitive Jest findings in the current audit; production dependencies have 0 reported findings. |
 | Deployment | No live deployment; the PDF lists deployment as optional. |
 | Submission bundle | Local bundle is provisional until the missing mandatory material is added, committed, and the bundle is regenerated. |
 
