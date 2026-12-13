@@ -373,7 +373,7 @@ git clone .\Jitendra-Kumar.bundle Event-Ticket-Booking-System
 Set-Location Event-Ticket-Booking-System
 ```
 
-Choose **one** clone command. The bundle contains the committed history and current `main` branch. The assessment PDF and local credentials are intentionally absent from Git.
+Choose **one** clone command. The bundle contains the committed history and current `main` branch. The assessment PDF and local database credentials are intentionally absent from Git. A historical signed URL in an original Codex transcript is disclosed below.
 
 ### 2. MySQL and backend
 
@@ -503,7 +503,7 @@ The [executed test report](docs/TEST_REPORT.md) records actual commands, coverag
 - HS256 JWTs expire after one hour. Protected routes verify signatures and require a valid role; admin routes add role middleware. A role change takes effect for new tokens after login.
 - DTOs validate IDs, timestamps with timezones, seat counts, decimal prices, and request shape. Database calls use TypeORM parameters; search wildcard characters are escaped.
 - MySQL unique indexes and foreign keys protect email, event code, and booking references. Transactional row locks prevent overselling and double seat restoration.
-- `backend/.env` is ignored; no credentials are committed. Tests redirect to a separate database and preserve preexisting rows.
+- `backend/.env` is ignored; local database passwords and JWT secrets are not committed. Tests redirect to a separate database and preserve preexisting rows. A historical signed URL in the AI transcript is disclosed below.
 - Production dependency audits reported **0 vulnerabilities**. The current full backend audit reported **19 moderate findings** in development-only transitive Jest tooling (`glob`/`minimatch` paths). No forced dependency upgrade was applied. The frontend full audit reported **0 vulnerabilities**.
 
 ## My AI Usage
@@ -533,7 +533,7 @@ This is **unapproved draft wording**, not a statement attributed to the develope
 
 </details>
 
-The [`prompts/` directory](prompts/) contains one complete original Codex JSONL session and a snapshot of the currently active session. The active file must be refreshed after that session ends. Every assessment-related ChatGPT conversation must also be provided in its original export format or as a public share link; their count and titles cannot be verified from the local Codex store. The PDF permits redacting only credentials, personal information, and local file paths. Do not summarize, rewrite, or selectively omit conversations.
+The [`prompts/` directory](prompts/) contains one complete original-format Codex JSONL session with only permitted credential-field redactions and a snapshot of the currently active session. The active file must be refreshed after that session ends. Every assessment-related ChatGPT conversation must also be provided in its original export format or as a public share link; their count and titles cannot be verified from the local Codex store. The PDF permits redacting only credentials, personal information, and local file paths. Do not summarize, rewrite, or selectively omit conversations.
 
 ## Known limitations and evidence
 
@@ -545,6 +545,7 @@ The [`prompts/` directory](prompts/) contains one complete original Codex JSONL 
 | Assessment receipt and originality | Root commit was 2026-12-11 11:55:36 +05:30; receipt timing and originality require the developer's confirmation. |
 | Admin role changes | Existing JWTs retain their issued role until expiry; log in again after provisioning or changing a role. |
 | Backend development dependencies | 19 moderate transitive Jest findings in the current audit; production dependencies have 0 reported findings. |
+| Historical signed URL | The original 2026-12-11 Codex transcript included an AWS signed PDF URL with an access-key identifier, session token, and signature. Its one-hour validity has expired. The current JSONL copy redacts only those fields; the earlier published Git blob still contains them because history was not rewritten. The signing credential owner should invalidate or rotate any still-active credential. |
 | Deployment | No live deployment; the PDF lists deployment as optional. |
 | Submission bundle | Local bundle is provisional until the missing mandatory material is added, committed, and the bundle is regenerated. |
 
