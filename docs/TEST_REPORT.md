@@ -1,8 +1,29 @@
 # Executed test report
 
+## Public deployment checks, 2026-12-13
+
+Railway's first API deployment built but failed its health check with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` during private MySQL authentication. A regression test failed for Railway private hostnames and passed after the driver option was restricted to loopback and `*.railway.internal` (`bf337a6` → `a89374a`, PR #16). Railway then deployed merge commit `4177f99`, marked it Active, and the public HTTPS `/health` returned `200 {"status":"ok"}`. All three migrations are configured to run before the server listens. Five seeded fictional upcoming events, booking persistence, and health queries demonstrate the live MySQL connection; direct inspection of the cloud migration history table remains open.
+
+Vercel built and published <https://event-ticket-booking-system-rosy.vercel.app> from `frontend/` with `VITE_API_BASE_URL` pointing to the Railway HTTPS `/api`. The public alias loaded the real login form without Vercel sign-in. Railway's exact `CORS_ORIGIN` was deployed; API requests carrying the Vercel origin returned its matching `Access-Control-Allow-Origin` header.
+
+| Live customer check | Observed result |
+| --- | --- |
+| Register / log in | `201` / `200`, customer role and JWT. |
+| Upcoming events / search | Five seeded events; selected event found. |
+| Invalid / valid booking | Zero tickets `400`; one ticket `201`, price and confirmed status persisted; seats decreased by one. |
+| My Bookings / cancellation | Booking appeared; cancellation `200` restored the seat; repeat cancellation `409`. |
+| Authorization | Customer event creation `403`; missing-token event list `401`. |
+| Public browser | Customer logged in, searched, booked, saw the booking, confirmed cancellation, and saw `CANCELLED`. Chrome iPhone 16 emulation showed stacked mobile search and booking-history layouts without visible horizontal clipping. |
+
+The synthetic account and cancelled booking remain in the cloud database as harmless demonstration records. The isolated local development and test databases were not targeted by the live smoke script. **Live administrator login/create/edit/delete/add-seats and cloud restart persistence remain unverified.** The admin password exists only in Railway protected variables and was not read or printed. The local browser suite already tests desktop/mobile and administrator paths with isolated MySQL; that is separate evidence from public deployment.
+
+Final local rerun after PR #16: **160/160 backend tests across 11 suites**, **13/13 frontend tests across two suites**, and **4/4 desktop/mobile browser tests**, for **177/177** current automated tests. Backend coverage (statements/branches/functions/lines): **93.97% / 88.54% / 93.75% / 94.13%**. Frontend coverage: **91.76% / 90.62% / 89.85% / 92.07%**. Backend and frontend builds and backend test TypeScript checking passed. The browser suite reran after the deployment documentation changes and its isolated fixtures left the test database at **25 users, 0 events, 0 bookings**; development remained **2, 0, 0**.
+
+Authenticated GitHub README Preview was visually opened. The hero screenshot, expanded login/registration desktop/mobile pair, architecture diagram, table layout, badges, and links rendered. The private repository content API independently returned HTTP 200 for all 18 distinct screenshot paths, and the rendered HTML exposed eight Mermaid blocks. A complete visual inspection of every expanded image and every diagram at desktop width is **not yet recorded**, so those counts should not be treated as eight individually inspected renders.
+
 ## Live deployment preparation rerun, 2026-12-13
 
-Deployment integration was developed with committed failing tests (`ecf686d`, `888767b`) followed by the implementation (`8d0fa3d`). The new checks cover database-backed health, exact-origin CORS, the frontend's production API URL, and idempotent fictional data seeding. The current backend Jest/Supertest run passed **157/157 tests across 11 suites** with measured statements/branches/functions/lines coverage of **93.96% / 88.46% / 93.75% / 94.12%**. The frontend Vitest run passed **13/13 tests across two suites** with **91.76% / 90.62% / 89.85% / 92.07%** coverage. Both production builds and the backend test TypeScript check passed. A fresh Playwright rerun passed **4/4** desktop/mobile journeys against the isolated local MySQL database. Current combined total: **174/174**.
+Deployment integration was developed with committed failing tests (`ecf686d`, `888767b`) followed by the implementation (`8d0fa3d`). The new checks cover database-backed health, exact-origin CORS, the frontend's production API URL, and idempotent fictional data seeding. At that point the backend Jest/Supertest run passed **157/157 tests across 11 suites** with measured statements/branches/functions/lines coverage of **93.96% / 88.46% / 93.75% / 94.12%**. The frontend Vitest run passed **13/13 tests across two suites** with **91.76% / 90.62% / 89.85% / 92.07%** coverage. Both production builds and the backend test TypeScript check passed. A fresh Playwright rerun passed **4/4** desktop/mobile journeys against the isolated local MySQL database. The combined total was **174/174** before the later Railway authentication regression tests.
 
 After that browser rerun, the isolated test database remained at **25 users, 0 events, 0 bookings** and the development database at **2 users, 0 events, 0 bookings**. All three migrations again applied and reversed in a separate temporary database. Current backend production and frontend full dependency audits returned **0 findings**; the backend full audit returned **19 moderate development-only findings**.
 

@@ -1,77 +1,55 @@
-# Live deployment plan and operating notes
+# Live deployment and maintenance
 
-**Status (2026-12-13): prepared and locally rehearsed; no public deployment has been verified.** The optional live-demo requirement remains open until public URLs pass real browser and database checks. No paid plan or subscription has been activated. Actual hosting spend so far: **₹0**.
+**Status, 2026-12-13:** The public customer demo is running on Vercel, Railway, and persistent Railway MySQL. Customer registration, login, search, booking, history, cancellation, seat restoration, mobile layout, HTTPS, and exact-origin CORS passed live checks. The administrator account was seeded, but its live login and management flows remain unverified because its password is held only in Railway protected variables. Do not describe the entire deployment as fully verified until that check passes.
 
-The owner's authenticated Vercel personal scope now contains an empty project named `event-ticket-booking-system`, linked locally from `frontend/`. It has **no production deployment**. Vercel could not connect the private GitHub repository because its GitHub integration lacks repository access. The repository remains private. The owner can grant that single-repository access in the Vercel GitHub integration, or the frontend can be uploaded from the linked local directory with the Vercel CLI once a verified API URL is available. The CLI login and project creation did not activate a paid plan.
-
-The owner also signed in to Railway. A new project and its MySQL service with a persistent volume were created; Railway reported the database **Online**. The workspace currently displays a **30-day Trial with $5.00 remaining**. The owner authorized the Railway GitHub App for this private repository, and an API service was attached to `main`. Its `/backend` root, `npm ci && npm run build`, `npm run start:deploy`, `/health` check, private MySQL references, migration and seed flags, and public-domain generation have been staged. **Two authentication secrets still require the owner's private entry before deployment.** No public API URL or live database workflow has yet been verified. No paid plan was selected.
-
-## Hosting choice and cost boundary
-
-| Part | Planned provider | Reason and current limit |
+| Component | Production location | Observed result |
 | --- | --- | --- |
-| React/Vite frontend | [Vercel Hobby](https://vercel.com/docs/plans/hobby) | Free personal, non-commercial project hosting with HTTPS. Use the owner's personal scope for the private GitHub repository. |
-| Express API | [Railway Free](https://railway.com/pricing) | Free plan includes a monthly usage credit and no payment card requirement. Its services sleep when idle; cold starts and credit exhaustion can interrupt the demo. |
-| Persistent MySQL | [Railway MySQL](https://docs.railway.com/databases/mysql) in the same Free project | One private MySQL service with a volume; no public database TCP proxy. The API uses Railway's internal host and reference variables. |
+| React frontend | <https://event-ticket-booking-system-rosy.vercel.app> | Production Vercel build ready; public browser login and customer workflow passed. |
+| Express REST API | <https://event-ticket-booking-system-production-bd7eb5cd.up.railway.app> | Railway deployment active; public `GET /health` returned `200 {"status":"ok"}`. |
+| MySQL | Railway MySQL, private service with `mysql-volume` | Five fictional upcoming events were returned from the migrated, seeded database. Customer bookings and cancellation persisted across requests. |
 
-Railway announced **$5 of monthly Free usage credit on 2026-12-04**, up from $1. The Free plan allows one project, three services, and up to 0.5 GB of volume storage. Usage, not a fixed monthly bill, consumes that credit; services can stop if the credit is exhausted. New accounts begin on a 30-day Trial with a **one-time** $5 grant. When the Trial ends, the owner must switch to the $0 Free plan and redeploy; the trial is not an automatic long-term hosting guarantee. Railway says stateful Trial volumes can be deleted 30 days after credit expiry, so back up the fictional demo data before that deadline. [Railway Free plan and Trial](https://docs.railway.com/pricing/free-plan), [Railway change announcement](https://railway.com/changelog/2026-12-04-free-plan-5-dollars).
+The GitHub repository remains private. Vercel was deployed through the authenticated CLI from `frontend/`; its GitHub integration was not granted repository access. The backend is connected to private GitHub `main` through Railway. PR #16 fixed Railway's private MySQL authentication handshake after a failing regression test. The first deployment failed with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`; the fixed deployment passed its health check.
 
-The [GitHub Student Developer Pack](https://education.github.com/pack) currently lists $100 in Azure credit for eligible students aged 18+ and a Heroku credit of $13/month for 24 months. The account's eligibility and unclaimed benefits have **not** been verified. Neither benefit is required for the planned Railway/Vercel path. The former Aiven free MySQL option is [retired for new services](https://aiven.io/docs/products/mysql/howto/mysql-free-tier-migration-options), so it is not part of this plan. Render Free is a possible API fallback but [sleeps after 15 minutes and may suspend unusual external-database traffic](https://render.com/docs/free).
+## Configuration
 
-## What is ready in the repository
+Railway API service: repository root `/backend`; build `npm ci && npm run build`; start `npm run start:deploy`; health path `/health`. Railway injects `PORT`. The API service and MySQL service are in one project and communicate over Railway's [encrypted private network](https://docs.railway.com/networking/private-networking/how-it-works). No public MySQL TCP proxy was enabled. Native MySQL TLS is not configured for this internal link; a future external database would need its provider's TLS configuration and trusted CA.
 
-- `backend` builds to `dist` and `npm run start:deploy` starts it without a local `.env` file.
-- With `RUN_MIGRATIONS=true`, startup applies the three existing TypeORM migrations before listening. The public `GET /health` probes MySQL and returns 200 only when ready.
-- With `SEED_DEMO=true`, startup creates five fictional upcoming events and one dedicated administrator if absent. It does not reset existing seats, edit events, bookings, or password hashes on restarts. Public registration still grants only the customer role.
-- `CORS_ORIGIN` accepts only the exact Vercel HTTPS origin for browser preflight and response headers. The frontend's `VITE_API_BASE_URL` points at the HTTPS Railway API's `/api` prefix. Local builds still default to `/api` and Vite's development proxy.
-- `frontend/vercel.json` provides the Vite single-page-app fallback for direct links.
+| Railway API variable | Configuration |
+| --- | --- |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | References to the MySQL service's `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE` variables. |
+| `JWT_SECRET`, `DEMO_ADMIN_PASSWORD` | Owner-entered protected values; never printed or committed. |
+| `DEMO_ADMIN_EMAIL` | Dedicated fictional administrator address. |
+| `RUN_MIGRATIONS`, `SEED_DEMO` | `true` at startup. |
+| `CORS_ORIGIN` | `https://event-ticket-booking-system-rosy.vercel.app` exactly, without a trailing slash. |
 
-The production-style rehearsal created a **new isolated MySQL database**, applied migrations, started the API, verified health and CORS, logged in as the seeded admin, changed seats, registered a fictional customer, booked and cancelled, restarted, and verified that events, seats, and booking history persisted. The temporary database was removed. This is **local evidence**, not a claim of cloud deployment.
+The backend runs all three TypeORM migrations before listening. `GET /health` queries MySQL, so its successful public response verifies database connectivity; the five seeded events and customer booking demonstrate the migrated tables. Seeding creates an administrator and five upcoming fictional events if absent. It does not reset edited events, booked seats, or stored password hashes on restart. Public registration always assigns `customer`.
 
-## Railway setup after account authorization
+Vercel Production has `VITE_API_BASE_URL=https://event-ticket-booking-system-production-bd7eb5cd.up.railway.app/api` as a public build configuration value. `frontend/vercel.json` handles SPA navigation. Vite embeds the API URL during the production build, so a changed API domain requires a new Vercel deployment. The production alias was publicly accessible in Chrome. The CLI deployment also reported authentication protection for its unique immutable URL; the public production alias was checked separately and opened without a Vercel sign-in.
 
-1. Use the already created Railway project and online MySQL service with its persistent volume. Leave the database **private**; do not enable a public TCP proxy. Put the API and MySQL in the same region. The workspace is currently on the no-card Trial and must be switched to the $0 Free plan when the Trial ends.
-2. The API service is already attached to the existing **private** GitHub repository, branch `main`, with root directory `/backend`, build command `npm ci && npm run build`, start command `npm run start:deploy`, and health-check path `/health`. Railway injects `PORT`; the Express server already uses it. Railway's [monorepo](https://docs.railway.com/deployments/monorepo) and [health-check](https://docs.railway.com/deployments/healthchecks) documentation describe these settings.
-3. The MySQL reference variables and nonsecret startup variables below are staged. The owner must privately enter `JWT_SECRET` and `DEMO_ADMIN_PASSWORD` in Railway's protected Variables UI before deploying. Use **reference variables** for the MySQL fields so no database secret is copied into Git:
+## Verification completed
 
-   | Variable | Value or source |
-   | --- | --- |
-   | `DB_HOST` | MySQL service `MYSQLHOST` reference |
-   | `DB_PORT` | MySQL service `MYSQLPORT` reference |
-   | `DB_USER` | MySQL service `MYSQLUSER` reference |
-   | `DB_PASSWORD` | MySQL service `MYSQLPASSWORD` reference |
-   | `DB_NAME` | MySQL service `MYSQLDATABASE` reference |
-   | `JWT_SECRET` | Fresh random value of at least 32 bytes; do not print or commit |
-   | `RUN_MIGRATIONS` | `true` |
-   | `SEED_DEMO` | `true` for initial fictional data; can be set to `false` after first success |
-   | `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | Dedicated synthetic administrator; strong password stored only in protected variables |
-   | `CORS_ORIGIN` | Exact final Vercel HTTPS origin, set after the frontend domain is known |
+- Railway deployed merge commit `4177f99` (PR #16). Its API and MySQL services showed Online; the deployment showed Active and successful health checks.
+- Public HTTPS `/health` returned `200 {"status":"ok"}`. A live request from the Vercel origin received the exact `Access-Control-Allow-Origin` header.
+- A synthetic customer registered and logged in; the API returned five upcoming events and search found the selected event. A zero-ticket booking returned 400. A valid booking returned 201 and reduced available seats by one. Booking history contained it; cancellation returned 200 and restored the seat count; a repeat cancellation returned 409. A customer admin request returned 403 and an unauthenticated event request returned 401.
+- In the public Vercel page, the same synthetic customer logged in, searched events, booked a ticket, saw it in My Bookings, confirmed cancellation, and saw its status become `CANCELLED`.
+- Chrome's iPhone 16 emulation at 393 × 852 rendered the live booking history and event search in stacked mobile columns without visible horizontal clipping.
+- Local final rerun: 160 backend, 13 frontend, four browser tests; backend and frontend builds and backend test TypeScript passed. See [executed test report](TEST_REPORT.md).
 
-4. Deploy, confirm the health check is green, and generate the API's public HTTPS domain. Do not publish administrator credentials. The application listens only after migrations and seeding succeed.
+**Still open:** direct live administrator login and create/edit/delete/add-seats browser/API smoke; independent cloud restart persistence test. Local isolated-MySQL suites already exercise these flows. The owner must use the Railway-held demonstration password to log in to the public frontend and hand control back for the live admin browser check. Do not send the password in chat or commit it. The account was created by the seed path, but this alone does not prove that its unknown password can log in.
 
-Railway's private network is [encrypted with WireGuard](https://docs.railway.com/networking/private-networking/how-it-works). API-to-MySQL traffic stays inside the project; native MySQL TLS is therefore not required for this specific private connection. Public browser-to-API traffic uses Railway-managed HTTPS. If the database is moved to an external provider, use its required TLS and trusted CA rather than exposing this private configuration publicly.
+## Cost and keeping the demo at ₹0
 
-## Vercel setup after account authorization
+Observed hosting charge: **₹0**. Railway's dashboard showed a **30-day Trial with $5.00 remaining** when the services were configured; Vercel is on its no-cost personal Hobby project. The trial credit is one-time. [Railway Free plan documentation](https://docs.railway.com/pricing/free-plan) says the owner must switch to the $0 Free plan when Trial ends and redeploy. Its monthly usage credit, one-project/three-service and 0.5 GB volume limits, idle sleep, and cold starts mean continuing availability is conditional on usage remaining within the credit. Railway warns that Trial volumes can be deleted 30 days after credit expiry, so preserve the fictional demo data or export it before then. Do not add a payment method or select Railway Hobby/Vercel Pro without the owner's approval.
 
-1. Use the already created personal Vercel project. For automatic Git deployments, grant the Vercel GitHub integration access to this private repository, set the repository root to `/frontend`, framework to Vite, build command `npm run build`, and output directory `dist`. For a local CLI upload, run it from `frontend/`, where the project is already linked; the CLI's root is `.` relative to that directory. Keep the repository private.
-2. Add `VITE_API_BASE_URL=https://<verified-railway-api-domain>/api` for Production. This is a public URL, not a secret. Deploy to the free `*.vercel.app` HTTPS domain.
-3. Set Railway `CORS_ORIGIN` to the exact Vercel origin, for example `https://<project>.vercel.app` with no path or trailing slash, and redeploy the API. Preview domains have different origins and are not allowed by this single-origin configuration.
-4. Confirm `GET /health`, registration/login, events, booking, cancellation, admin operations, and refresh/deep-link behavior at the actual URLs. The Live Demo link belongs in README only **after** this verification.
+The [GitHub Student Developer Pack](https://education.github.com/pack) lists cloud credits for eligible students, but this account's eligibility and unclaimed benefits were not verified. They are unnecessary for the current trial and Free-plan path. No provider has guaranteed permanent always-on hosting at ₹0. Monitor Railway usage, switch to Free before the trial ends, and redeploy. If monthly credit is insufficient, the demo may stop until the next period; ask the owner before any paid alternative.
 
-Do not use a paid Vercel plan or Railway Hobby subscription to bypass a free-plan limit without the developer's explicit approval.
+## Operations
 
-## Maintenance and limitations
+1. Keep `JWT_SECRET`, database references, and the admin password in Railway protected variables. Rotate a secret only if it is disclosed. Do not copy a database URL or password into Vercel, Git, screenshots, or browser storage.
+2. Keep MySQL on Railway private networking. The Node MySQL driver permits RSA public-key retrieval only for loopback and `*.railway.internal` hosts. If moving to an external database, configure its TLS and revisit the connection policy.
+3. Check Railway deployment health and usage periodically. `GET /health` checks the database; a green platform status alone is insufficient.
+4. With `RUN_MIGRATIONS=true`, each start checks for pending migrations. `synchronize` is disabled. Back up the persistent volume before a destructive database change.
+5. To redeploy the frontend without GitHub integration, from `frontend/` run the linked Vercel CLI's `deploy --prod --yes` after checking its Production `VITE_API_BASE_URL`. Recheck CORS and the public alias after every domain change.
+6. Only fictional accounts and event details belong in this demonstration service. Public test accounts can create lasting bookings, so monitor available seats and abuse.
 
-- Check Railway Free usage and volume capacity regularly. Once credit is consumed, the demo may stop until the next allowance period. Sleeping services can cause a cold start. No uptime SLA is claimed.
-- Back up the MySQL database before any destructive operation. The assessment's demonstration records are fictional, but bookings should persist across ordinary restarts and redeploys.
-- Keep `JWT_SECRET`, database variables, and admin credentials in Railway protected variables only. Rotate the demo admin password if it is disclosed. Restrict the MySQL service to private networking.
-- Restarting with `RUN_MIGRATIONS=true` checks for pending migrations; it does not synchronize schema automatically. The seed is idempotent and will not replenish seats or re-create deleted demo events with the same codes unless the records are absent.
-- Redeploy Vercel when `VITE_API_BASE_URL` changes because Vite embeds it at build time. Redeploy Railway when `CORS_ORIGIN` changes.
-- A public demonstration account can create persistent bookings; use fictional data and monitor abuse. Do not put real customer information in this assessment demo.
-
-## Still required before marking the optional item complete
-
-- Authorize a Railway Free account. Vercel CLI is authorized; Vercel's GitHub integration needs access to this private repository only if automatic Git deployment is chosen.
-- Create the cloud services without selecting paid options.
-- Verify live HTTPS URLs, persistent MySQL behavior, customer/admin flows, and desktop/mobile browsers.
-- Record actual provider, URLs, spend, limitations, and smoke-test results in `README.md`, `REQUIREMENTS.md`, and `docs/TEST_REPORT.md`.
+No assessment submission has been made. The Git bundle remains provisional while mandatory personal confirmations and ChatGPT exports are outstanding.
