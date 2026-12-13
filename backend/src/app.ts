@@ -5,6 +5,7 @@ import { BookingController } from './controllers/booking.controller';
 import { dataSource } from './database/data-source';
 import { errorHandler } from './middleware/error-handler';
 import { authenticate, requireRole } from './middleware/authentication';
+import { allowConfiguredOrigin } from './middleware/cors';
 import { UserRepository } from './repositories/user.repository';
 import { EventRepository } from './repositories/event.repository';
 import { BookingRepository } from './repositories/booking.repository';
@@ -15,7 +16,21 @@ import { BookingService } from './services/booking.service';
 
 export const app = express();
 
+app.use(allowConfiguredOrigin);
 app.use(express.json());
+
+app.get('/health', async (_request, response) => {
+  if (!dataSource.isInitialized) {
+    response.status(503).json({ status: 'unavailable' });
+    return;
+  }
+  try {
+    await dataSource.query('SELECT 1');
+    response.json({ status: 'ok' });
+  } catch {
+    response.status(503).json({ status: 'unavailable' });
+  }
+});
 
 const users = new UserRepository(dataSource);
 const eventRepository = new EventRepository(dataSource);

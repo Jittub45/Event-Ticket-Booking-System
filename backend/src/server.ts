@@ -1,21 +1,27 @@
 import 'reflect-metadata';
 import { app } from './app';
 import { dataSource } from './database/data-source';
+import { seedDemo } from './database/seed-demo';
 
 const port = Number(process.env.PORT ?? 3000);
 
-dataSource
-  .initialize()
-  .then(() => {
-    app.listen(port, () => {
-      console.info(`Server listening on port ${port}`);
-    });
-  })
-  .catch((error: unknown) => {
+async function start(): Promise<void> {
+  try {
+    await dataSource.initialize();
+    if (process.env.RUN_MIGRATIONS === 'true') await dataSource.runMigrations();
+    if (process.env.SEED_DEMO === 'true') {
+      await seedDemo(dataSource, process.env.DEMO_ADMIN_EMAIL ?? '', process.env.DEMO_ADMIN_PASSWORD ?? '');
+    }
+    app.listen(port, () => console.info(`Server listening on port ${port}`));
+  } catch (error: unknown) {
     const code =
       typeof error === 'object' && error !== null && 'code' in error
         ? String(error.code)
         : 'UNKNOWN';
-    console.error('Failed to connect to MySQL:', code);
+    console.error('Failed to start application:', code);
+    if (dataSource.isInitialized) await dataSource.destroy();
     process.exitCode = 1;
-  });
+  }
+}
+
+void start();

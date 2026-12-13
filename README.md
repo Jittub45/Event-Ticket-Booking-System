@@ -2,7 +2,9 @@
 
 **A responsive event marketplace backed by a transactional REST API.** Customers discover upcoming events, reserve seats, track bookings, and cancel eligible reservations. Administrators manage events and capacity. The application was built for the Incubyte TDD kata with React, Express, TypeORM, and persistent MySQL.
 
-![Backend: 154 tests passing](https://img.shields.io/badge/backend-154%20tests%20passing-176b5e) ![Frontend: 12 tests passing](https://img.shields.io/badge/frontend-12%20tests%20passing-176b5e) ![Browser: 4 tests passing](https://img.shields.io/badge/browser-4%20tests%20passing-176b5e) ![Backend statement coverage: 94.94%](https://img.shields.io/badge/backend%20statements-94.94%25-176b5e) ![Frontend statement coverage: 91.66%](https://img.shields.io/badge/frontend%20statements-91.66%25-176b5e)
+![Backend: 157 tests passing](https://img.shields.io/badge/backend-157%20tests%20passing-176b5e) ![Frontend: 13 tests passing](https://img.shields.io/badge/frontend-13%20tests%20passing-176b5e) ![Browser: 4 tests passing](https://img.shields.io/badge/browser-4%20tests%20passing-176b5e) ![Backend statement coverage: 93.96%](https://img.shields.io/badge/backend%20statements-93.96%25-176b5e) ![Frontend statement coverage: 91.76%](https://img.shields.io/badge/frontend%20statements-91.76%25-176b5e)
+
+**Deployment:** [Hosting plan and verified local rehearsal](docs/DEPLOYMENT.md). An empty Vercel project is configured; public live URLs are pending Railway authorization and end-to-end verification.
 
 ![Evently upcoming events dashboard showing a real test event, search fields, available seats, and a booking control](docs/screenshots/desktop-event-dashboard.png)
 
@@ -23,6 +25,7 @@
 - [Security and reliability](#security-and-reliability)
 - [My AI Usage](#my-ai-usage)
 - [Known limitations and evidence](#known-limitations-and-evidence)
+- [Deployment plan](docs/DEPLOYMENT.md)
 
 ## At a glance
 
@@ -449,12 +452,12 @@ Replace the example email and require `ROW_COUNT()` to equal **1**. Log out and 
 
 | Check | Latest verified result |
 | --- | --- |
-| Backend Jest and Supertest | **154 / 154** across 9 suites |
-| Frontend Vitest and React Testing Library | **12 / 12** |
+| Backend Jest and Supertest | **157 / 157** across 11 suites |
+| Frontend Vitest and React Testing Library | **13 / 13** across 2 suites |
 | Playwright desktop/mobile customer and security journeys | **4 / 4** |
-| Combined automated tests | **170 / 170** |
-| Backend statements / branches / functions / lines | **94.94% / 89.27% / 93.47% / 95.21%** |
-| Frontend statements / branches / functions / lines | **91.66% / 90.50% / 89.85% / 91.97%** |
+| Combined automated tests | **174 / 174** |
+| Backend statements / branches / functions / lines | **93.96% / 88.46% / 93.75% / 94.12%** |
+| Frontend statements / branches / functions / lines | **91.76% / 90.62% / 89.85% / 92.07%** |
 | Backend and frontend builds; backend test TypeScript | Passed |
 | Three migration apply/reverse round trip | Passed in a temporary database |
 | Fresh-clone install, migrate, build, test, and startup | Passed on 2026-12-13 |
@@ -545,8 +548,8 @@ The [`prompts/` directory](prompts/) contains one complete original-format Codex
 | Assessment receipt and originality | Root commit was 2026-12-11 11:55:36 +05:30; receipt timing and originality require the developer's confirmation. |
 | Admin role changes | Existing JWTs retain their issued role until expiry; log in again after provisioning or changing a role. |
 | Backend development dependencies | 19 moderate transitive Jest findings in the current audit; production dependencies have 0 reported findings. |
-| Historical signed URL | The original 2026-12-11 Codex transcript included an AWS signed PDF URL with an access-key identifier, session token, and signature. Its one-hour validity has expired. The current JSONL copy redacts only those fields; the earlier published Git blob still contains them because history was not rewritten. The signing credential owner should invalidate or rotate any still-active credential. |
-| Deployment | No live deployment; the PDF lists deployment as optional. |
+| Historical signed URL | The original 2026-12-11 Codex transcript included an AWS signed PDF URL with an access-key identifier, session token, and signature. It expired on 2026-12-10 at 20:24:17 UTC by its one-hour validity. No long-lived signing secret was found in that URL, and the expired link alone does not justify credential rotation. The current JSONL copy redacts only those fields; the earlier published Git blob remains because history was not rewritten. No request to the historical URL was made. |
+| Deployment | Public deployment is pending cloud account authorization and live verification; the PDF lists it as optional. See [deployment notes](docs/DEPLOYMENT.md). |
 | Submission bundle | Local bundle is provisional until the missing mandatory material is added, committed, and the bundle is regenerated. |
 
-**Supporting evidence:** [requirements traceability](REQUIREMENTS.md) · [executed test report](docs/TEST_REPORT.md) · [18 application screenshots](docs/screenshots/) · [original Codex session files and pending export location](prompts/).
+**Supporting evidence:** [requirements traceability](REQUIREMENTS.md) · [executed test report](docs/TEST_REPORT.md) · [deployment notes](docs/DEPLOYMENT.md) · [18 application screenshots](docs/screenshots/) · [original Codex session files and pending export location](prompts/).
