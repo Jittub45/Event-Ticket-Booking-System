@@ -2,9 +2,9 @@
 
 **A responsive event marketplace backed by a transactional REST API.** Customers discover upcoming events, reserve seats, track bookings, and cancel eligible reservations. Administrators manage events and capacity. The application was built for the Incubyte TDD kata with React, Express, TypeORM, and persistent MySQL.
 
-![Backend: 160 tests passing](https://img.shields.io/badge/backend-160%20tests%20passing-176b5e) ![Frontend: 13 tests passing](https://img.shields.io/badge/frontend-13%20tests%20passing-176b5e) ![Browser: 4 tests passing](https://img.shields.io/badge/browser-4%20tests%20passing-176b5e) ![Backend statement coverage: 93.97%](https://img.shields.io/badge/backend%20statements-93.97%25-176b5e) ![Frontend statement coverage: 91.76%](https://img.shields.io/badge/frontend%20statements-91.76%25-176b5e)
+![Backend: 167 tests passing](https://img.shields.io/badge/backend-167%20tests%20passing-176b5e) ![Frontend: 20 tests passing](https://img.shields.io/badge/frontend-20%20tests%20passing-176b5e) ![Browser: 4 tests passing](https://img.shields.io/badge/browser-4%20tests%20passing-176b5e) ![Backend statement coverage: 93.45%](https://img.shields.io/badge/backend%20statements-93.45%25-176b5e) ![Frontend statement coverage: 89.34%](https://img.shields.io/badge/frontend%20statements-89.34%25-176b5e)
 
-**[Open the Live Demo](https://event-ticket-booking-system-rosy.vercel.app)** · [Backend health](https://event-ticket-booking-system-production-bd7eb5cd.up.railway.app/health) · [Deployment and cost details](docs/DEPLOYMENT.md). Public customer workflows and the mobile layout passed live checks with persistent Railway MySQL. Live administrator checks remain open; see the deployment report.
+**[Open the Live Demo](https://event-ticket-booking-system-rosy.vercel.app)** · [Backend health](https://event-ticket-booking-system-production-bd7eb5cd.up.railway.app/health) · [Deployment and cost details](docs/DEPLOYMENT.md). Customer and public demo administrator workflows passed live desktop/mobile browser and API checks with persistent Railway MySQL.
 
 ![Evently upcoming events dashboard showing a real test event, search fields, available seats, and a booking control](docs/screenshots/desktop-event-dashboard.png)
 
@@ -13,6 +13,7 @@
 ## Contents
 
 - [At a glance](#at-a-glance)
+- [Try the live demo](#try-the-live-demo)
 - [Application showcase](#application-showcase)
 - [Architecture and data](#architecture-and-data)
 - [Request flows](#request-flows)
@@ -35,16 +36,28 @@
 
 The interface keeps JWTs in memory and clears them on logout or a protected 401 response. Reloading requires another login. Prices are calculated in integer cents and stored in MySQL `DECIMAL` columns. Event and booking changes use reversible migrations; TypeORM schema synchronization is disabled.
 
+## Try the live demo
+
+Open the [public application](https://event-ticket-booking-system-rosy.vercel.app). Select **Customer Login** to sign in or use **Create account** to register a customer; successful customer login opens Upcoming events. Select **Admin Login** and click **Use Demo Credentials** to fill the public assessment account, then **Sign in as Administrator** to open the admin dashboard. The displayed credentials are intentionally public and belong only to this fictional demo environment:
+
+| Public demo administrator | Value |
+| --- | --- |
+| Email | `demo.admin@evently.example` |
+| Password | `EventlyDemoAdmin2026!` |
+
+Create event codes beginning with `PLAY-` to try editing, seat addition, and deletion. Seeded events are read-only for this account; `PLAY-` events with bookings are also protected. Demo mutations are limited to 30 per 15 minutes and at most 20 `PLAY-` events can exist. These restrictions apply only to the public demo account. The login choice never grants a role: the API and signed JWT enforce the authenticated role. Do not use personal data in this public demonstration.
+
 ## Application showcase
 
-These are **real application screenshots** captured by Playwright in desktop Chrome and a Pixel 7 viewport. Each pair shows the same workflow at both sizes. The populated event, booking, and admin views use synthetic test data. Open a group to see the full images.
+These are **real application screenshots** captured by Playwright in desktop Chrome and mobile viewports. The four login images were captured from the deployed public Vercel application; the populated registration, event, booking, and admin views come from the isolated MySQL browser suite. All example data is fictional. Open a group to see the full images.
 
 <details>
 <summary><strong>Account access: login and registration</strong></summary>
 
 | Desktop | Mobile |
 | --- | --- |
-| <img src="docs/screenshots/desktop-login.png" alt="Desktop login form with email and password fields" width="700"><br><sub>Login</sub> | <img src="docs/screenshots/mobile-login.png" alt="Mobile login page with stacked hero and form" width="300"><br><sub>Login</sub> |
+| <img src="docs/screenshots/desktop-login.png" alt="Deployed desktop customer login with distinct customer and admin choices" width="700"><br><sub>Customer login · public deployment</sub> | <img src="docs/screenshots/mobile-login.png" alt="Deployed mobile customer login with two role choices and accessible form" width="300"><br><sub>Customer login · public deployment</sub> |
+| <img src="docs/screenshots/desktop-admin-login.png" alt="Deployed desktop administrator login with public demo credentials and autofill control" width="700"><br><sub>Administrator login · public deployment</sub> | <img src="docs/screenshots/mobile-admin-login.png" alt="Deployed mobile administrator login showing public demo credentials and controls" width="300"><br><sub>Administrator login · public deployment</sub> |
 | <img src="docs/screenshots/desktop-registration.png" alt="Desktop registration form with synthetic email" width="700"><br><sub>Registration</sub> | <img src="docs/screenshots/mobile-registration.png" alt="Mobile registration form with synthetic email" width="300"><br><sub>Registration</sub> |
 
 </details>
@@ -351,7 +364,7 @@ These examples use synthetic values and show response shapes; IDs, timestamps, a
 │   ├── src/                     # React app, API, date, and money helpers
 │   └── tests/                   # Component tests
 ├── docs/
-│   ├── screenshots/             # 18 real application captures
+│   ├── screenshots/             # 20 real application captures
 │   └── TEST_REPORT.md           # Executed verification evidence
 ├── prompts/                     # Original Codex JSONL files; see pending exports
 ├── REQUIREMENTS.md              # PDF requirement traceability
@@ -452,12 +465,12 @@ Replace the example email and require `ROW_COUNT()` to equal **1**. Log out and 
 
 | Check | Latest verified result |
 | --- | --- |
-| Backend Jest and Supertest | **160 / 160** across 11 suites |
-| Frontend Vitest and React Testing Library | **13 / 13** across 2 suites |
+| Backend Jest and Supertest | **167 / 167** across 12 suites |
+| Frontend Vitest and React Testing Library | **20 / 20** across 3 suites |
 | Playwright desktop/mobile customer and security journeys | **4 / 4** |
-| Combined automated tests | **177 / 177** |
-| Backend statements / branches / functions / lines | **93.97% / 88.54% / 93.75% / 94.13%** |
-| Frontend statements / branches / functions / lines | **91.76% / 90.62% / 89.85% / 92.07%** |
+| Combined automated tests | **191 / 191** |
+| Backend statements / branches / functions / lines | **93.45% / 87.83% / 94.23% / 94.43%** |
+| Frontend statements / branches / functions / lines | **89.34% / 91.04% / 85.52% / 91.71%** |
 | Backend and frontend builds; backend test TypeScript | Passed |
 | Three migration apply/reverse round trip | Passed in a temporary database |
 | Fresh-clone install, migrate, build, test, and startup | Passed on 2026-12-13 |
@@ -504,6 +517,7 @@ The [executed test report](docs/TEST_REPORT.md) records actual commands, coverag
 
 - Passwords are hashed with bcrypt. Public registration fixes the role to customer, and responses omit passwords and hashes.
 - HS256 JWTs expire after one hour. Protected routes verify signatures and require a valid role; admin routes add role middleware. A role change takes effect for new tokens after login.
+- The public demo administrator is seeded only when `PUBLIC_DEMO_ADMIN_ENABLED=true`. Its server-side writes are limited to unbooked `PLAY-` events, baseline events are protected, and a fixed window limits mutation volume. A dry-run-first reset removes only unbooked `PLAY-` fixtures; normal administrator rules are unaffected.
 - DTOs validate IDs, timestamps with timezones, seat counts, decimal prices, and request shape. Database calls use TypeORM parameters; search wildcard characters are escaped.
 - MySQL unique indexes and foreign keys protect email, event code, and booking references. Transactional row locks prevent overselling and double seat restoration.
 - `backend/.env` is ignored; local database passwords and JWT secrets are not committed. Tests redirect to a separate database and preserve preexisting rows. A historical signed URL in the AI transcript is disclosed below.
@@ -549,7 +563,7 @@ The [`prompts/` directory](prompts/) contains one complete original-format Codex
 | Admin role changes | Existing JWTs retain their issued role until expiry; log in again after provisioning or changing a role. |
 | Backend development dependencies | 19 moderate transitive Jest findings in the current audit; production dependencies have 0 reported findings. |
 | Historical signed URL | The original 2026-12-11 Codex transcript included an AWS signed PDF URL with an access-key identifier, session token, and signature. It expired on 2026-12-10 at 20:24:17 UTC by its one-hour validity. No long-lived signing secret was found in that URL, and the expired link alone does not justify credential rotation. The current JSONL copy redacts only those fields; the earlier published Git blob remains because history was not rewritten. No request to the historical URL was made. |
-| Deployment | The public customer demo, mobile layout, API, and persistent Railway MySQL passed live checks. Live administrator checks remain open. The PDF lists deployment as optional. See [deployment notes](docs/DEPLOYMENT.md). |
+| Deployment | Public customer and demo administrator workflows, mobile layout, API, and persistent Railway MySQL passed live checks. The PDF lists deployment as optional. See [deployment notes](docs/DEPLOYMENT.md). |
 | Submission bundle | Local bundle is provisional until the missing mandatory material is added, committed, and the bundle is regenerated. |
 
-**Supporting evidence:** [requirements traceability](REQUIREMENTS.md) · [executed test report](docs/TEST_REPORT.md) · [deployment notes](docs/DEPLOYMENT.md) · [18 application screenshots](docs/screenshots/) · [original Codex session files and pending export location](prompts/).
+**Supporting evidence:** [requirements traceability](REQUIREMENTS.md) · [executed test report](docs/TEST_REPORT.md) · [deployment notes](docs/DEPLOYMENT.md) · [20 application screenshots](docs/screenshots/) · [original Codex session files and pending export location](prompts/).

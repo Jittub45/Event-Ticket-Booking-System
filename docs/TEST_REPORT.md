@@ -1,6 +1,25 @@
 # Executed test report
 
-## Public deployment checks, 2026-12-13
+## Latest dual-login and public demo verification, 2026-12-13
+
+The feature used committed RED and GREEN phases: `23b6a48` → `2f4ddbb` for the login interface, `994d950` → `aba660f` for server-side public demo boundaries, and `5e1fdbc` → `1edce00` for clearing credentials across login modes. PRs #19 and #20 merged those changes. The final Vercel production alias and Railway API were checked after deployment.
+
+| Check | Executed result |
+| --- | --- |
+| Backend Jest/Supertest with isolated MySQL | **167/167** across 12 suites |
+| Frontend Vitest/React Testing Library | **20/20** across three suites |
+| Local Playwright desktop/mobile | **4/4** customer, admin, and security journeys |
+| Combined automated tests | **191/191** |
+| Backend coverage: statements / branches / functions / lines | **93.45% / 87.83% / 94.23% / 94.43%** |
+| Frontend coverage: statements / branches / functions / lines | **89.34% / 91.04% / 85.52% / 91.71%** |
+| Backend and frontend TypeScript/build | Passed |
+| Isolated test database after browser suite | **25 users, 0 events, 0 bookings**; no E2E fixture records remained |
+
+The public administrator logged in using only the deliberately published demo credentials and received the `admin` role. API checks returned **403** for baseline edit, deletion, and seat addition; **201** for a unique `PLAY-` event; **409** for duplicate code; **200** for event editing and seat addition; and **204** for deletion. A customer administrator request returned **403**. The unique test event was absent after cleanup and the seeded event remained. Both public desktop Chrome and 393 × 852 mobile Chrome completed customer login, demo credentials display/copy/autofill, admin login, event create/edit/add-seats/delete, and cleanup. Four fresh login screenshots were captured from the Vercel alias and visually inspected; the forms were blank, legible, and free of private data. The other 16 screenshots remain isolated-test captures.
+
+The public demo guard is separate from normal admin authorization. It restricts the published account to unbooked `PLAY-` events, rate-limits mutations to 30 per 15 minutes, and caps the demo event pool at 20. Isolated MySQL tests exercised baseline and booked-event protection, normal demo CRUD, duplicate codes, idempotent seeding, rate limits, and safe reset. The reset test preserved a booked event, its booking, and a baseline event while removing only unbooked fixtures. A stopped browser run once left one synthetic orphan event and admin; their exact IDs and zero-booking status were checked before narrow cleanup. The final isolated database has no E2E event, user, or booking orphans.
+
+## Earlier public deployment checks, 2026-12-13
 
 Railway's first API deployment built but failed its health check with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` during private MySQL authentication. A regression test failed for Railway private hostnames and passed after the driver option was restricted to loopback and `*.railway.internal` (`bf337a6` → `a89374a`, PR #16). Railway then deployed merge commit `4177f99`, marked it Active, and the public HTTPS `/health` returned `200 {"status":"ok"}`. The Railway MySQL viewer showed the `users`, `events`, `bookings`, and `migrations` tables and all three recorded TypeORM migrations: `CreateUsers20261211000000`, `CreateEvents20261211000001`, and `CreateBookings20261211000002`. The `users` table showed the seeded administrator with role `admin`; five fictional upcoming events and live booking operations confirmed the migrated tables are usable.
 
@@ -15,9 +34,9 @@ Vercel built and published <https://event-ticket-booking-system-rosy.vercel.app>
 | Authorization | Customer event creation `403`; missing-token event list `401`. |
 | Public browser | Customer logged in, searched, booked, saw the booking, confirmed cancellation, and saw `CANCELLED`. Chrome iPhone 16 emulation showed stacked mobile search and booking-history layouts without visible horizontal clipping. |
 
-The synthetic account and cancelled bookings remain in the cloud database as harmless demonstration records. The isolated local development and test databases were not targeted by the live smoke script. Railway marked the deployment of PR #17 merge commit `761c554` Active and successful. After that deployment, the synthetic customer could log in again and retrieve both cancelled bookings, verifying persistence across that cloud redeployment. **Live administrator login/create/edit/delete/add-seats remain unverified.** The admin password exists only in Railway protected variables and was not read or printed. The local browser suite already tests desktop/mobile and administrator paths with isolated MySQL; that is separate evidence from public deployment.
+The synthetic account and cancelled bookings remain in the cloud database as harmless demonstration records. The isolated local development and test databases were not targeted by the live smoke script. Railway marked the deployment of PR #17 merge commit `761c554` Active and successful. After that deployment, the synthetic customer could log in again and retrieve both cancelled bookings, verifying persistence across that cloud redeployment. **At this earlier stage, live administrator checks were unverified; the latest public demo verification above closes that gap.** The private admin password exists only in Railway protected variables and was not read or printed.
 
-Final local rerun after PR #16: **160/160 backend tests across 11 suites**, **13/13 frontend tests across two suites**, and **4/4 desktop/mobile browser tests**, for **177/177** current automated tests. Backend coverage (statements/branches/functions/lines): **93.97% / 88.54% / 93.75% / 94.13%**. Frontend coverage: **91.76% / 90.62% / 89.85% / 92.07%**. Backend and frontend builds and backend test TypeScript checking passed. The browser suite reran after the deployment documentation changes and its isolated fixtures left the test database at **25 users, 0 events, 0 bookings**; development remained **2, 0, 0**.
+Local rerun after PR #16: **160/160 backend tests across 11 suites**, **13/13 frontend tests across two suites**, and **4/4 desktop/mobile browser tests**, for **177/177** automated tests at that stage. Backend coverage (statements/branches/functions/lines): **93.97% / 88.54% / 93.75% / 94.13%**. Frontend coverage: **91.76% / 90.62% / 89.85% / 92.07%**. Backend and frontend builds and backend test TypeScript checking passed. The browser suite reran after the deployment documentation changes and its isolated fixtures left the test database at **25 users, 0 events, 0 bookings**; development remained **2, 0, 0**.
 
 Authenticated GitHub README Preview was visually opened. The hero, registration/login, exploration/booking, history/cancellation, and administrator desktop/mobile screenshot groups rendered legibly. All eight Mermaid diagrams were visually inspected in GitHub Preview: architecture, ER, registration/login, booking, cancellation, concurrency, TDD, and AI collaboration. Tables, badges, and the Live Demo link rendered. The private repository content API independently returned HTTP 200 for all 18 distinct screenshot paths; rendered HTML contained eight Mermaid blocks, 11 tables, and five badges. The local Markdown image/document path and table-of-contents anchor checks also passed. This was a desktop-width visual inspection, not a mobile GitHub README rendering test.
 
