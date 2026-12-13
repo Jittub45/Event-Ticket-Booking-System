@@ -64,6 +64,8 @@ $envText = [regex]::Replace($envText, '(?m)^JWT_SECRET=.*$', 'JWT_SECRET=' + $jw
 
 Keep `.env` private. The backend refuses to start if `JWT_SECRET` is missing or shorter than 32 bytes.
 
+For a local MySQL server reached through `localhost`, `127.0.0.1`, or `::1`, the database client permits the server's RSA public-key retrieval when its password authentication requires it. This setting remains disabled for remote database hosts; configure trusted TLS or a pinned server key for remote deployments.
+
 For backend tests, create the separate `event_ticket_booking_test` database and run `npm.cmd test -- --runInBand` from `backend/`. The test setup checks the development database name, switches to the test database, applies migrations there, and removes only records created by the current test run. Tests must not run against the development database.
 
 ## API
@@ -140,13 +142,13 @@ ChatGPT and OpenAI Codex were used to read and analyse the assessment PDF, check
 
 After the user's instruction to continue autonomously, OpenAI Codex independently wrote authorization, event management, search, transactional booking, seat addition, booking history, cancellation, frontend, and browser tests and implementations. Codex investigated date validation, search wildcards, booked-event deletion, frontend cancellation confirmation, and large-price precision; it ran builds, tests, audits, database checks, Git operations, and pull request merges. The user selected the stack, specified security and workflow requirements, reviewed early phases, provided local MySQL setup, and authorized autonomous development. The AI accelerated implementation and generated repeatable test evidence; all pass counts and coverage figures reported here come from actual executed commands. **The user's own reflection on AI's impact is still pending and must be supplied in the user's words before final submission.**
 
-The complete AI conversation history for **every assessment-related session** must be exported or copied into `prompts/` in its original format before submission. Do not summarize or omit sessions. Permitted redactions are limited to credentials, personal information, and local file paths. No complete session export is currently available in the repository; the user has been asked to provide the original exports. This mandatory deliverable remains pending.
+The complete AI conversation history for **every assessment-related session** must be exported or copied into `prompts/` in its original format before submission. Do not summarize or omit sessions. Permitted redactions are limited to credentials, personal information, and local file paths. The complete original 2026-12-11 Codex session file is present in `prompts/` and matches its local source byte-for-byte. The active 2026-12-13 Codex session must be exported after it ends. All ChatGPT conversations used for assessment analysis, stack/scaffold planning, registration, login, or later assessment work must be manually identified and exported by the user; their number and titles cannot be verified from the Codex session store. This mandatory deliverable remains pending.
 
 ## Known limitations
 
-- Mandatory complete AI session exports and the user's own AI-impact reflection are pending.
+- Complete ChatGPT session exports, the final export of the active Codex session, and the user's own AI-impact reflection are pending.
 - There is no live deployment; the assessment describes deployment as optional.
-- `npm audit` reports 19 moderate findings in backend development-only transitive Jest dependencies (`glob`/`minimatch`); npm reports no available compatible fix. Production audits and the complete frontend audit report zero vulnerabilities.
+- The 2026-12-13 fresh-clone `npm audit` reports 18 moderate findings in backend development-only transitive Jest dependencies (`glob`/`minimatch`); npm proposes a forced Jest version change for root findings. Both production audits and the complete frontend audit report zero vulnerabilities.
 - Admin provisioning is an intentional database-operator step. Existing JWTs retain their issued role until their one-hour expiry, so users must log in again after a role change.
 - GitHub-generated merge commits #1–#8 do not contain AI co-author trailers. Two earlier authored commits (`02f1725`, `27d7929`) contain the trailers but have only one blank line before them. Later authored feature commits and merge #9 use the required two blank lines. Published history is preserved without rewriting these exceptions.
-- `Jitendra-Kumar.bundle` is a verified local bundle but remains provisional until the missing complete AI exports and personal reflection are added and the bundle is regenerated.
+- `Jitendra-Kumar.bundle` remains provisional until the missing complete AI exports and personal reflection are added and the bundle is regenerated.
