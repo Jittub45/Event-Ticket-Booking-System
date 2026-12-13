@@ -137,11 +137,73 @@ nav button:hover {
   box-shadow: 0 12px 40px -35px #214d3d99;
 }
 .auth-card {
-  max-width: 450px;
+  max-width: 540px;
   width: 100%;
   margin: auto;
   padding: 2.2rem;
 }
+.login-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.8rem;
+}
+.login-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  border: 2px solid #dce8df;
+  border-radius: 1rem;
+  background: #f8fbf8;
+  padding: 1rem;
+  color: #203a34;
+  text-align: left;
+}
+.login-option:hover, .login-option.selected {
+  border-color: #156b5d;
+  background: #edf7f1;
+}
+.login-option.admin-option:hover, .login-option.admin-option.selected {
+  border-color: #7056a6;
+  background: #f5f1fb;
+}
+.login-option strong { font-size: 0.95rem; }
+.login-option small { color: #60726c; line-height: 1.3; }
+.login-option-icon {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.75rem;
+  background: #d9eee4;
+  color: #156b5d;
+  font-size: 1.3rem;
+}
+.admin-option .login-option-icon { background: #e9ddf8; color: #63459c; }
+.password-toggle {
+  justify-self: end;
+  margin-top: -0.9rem;
+  border: 0;
+  background: none;
+  color: #156b5d;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.demo-credentials {
+  margin-top: 1.8rem;
+  border: 1px solid #e2d5f3;
+  border-radius: 1rem;
+  background: #faf7ff;
+  padding: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.demo-credentials h3 { font-size: 1rem; font-weight: 800; }
+.demo-credentials p { margin-top: 0.35rem; color: #675a78; font-size: 0.85rem; }
+.demo-credentials dl { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 0.8rem; margin-top: 1rem; font-size: 0.85rem; }
+.demo-credentials dt { font-weight: 800; }
+.demo-credentials dd { font-family: ui-monospace, monospace; }
+.demo-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
 .auth-card h2 {
   margin-top: 0.5rem;
   font-size: 2rem;
@@ -519,6 +581,7 @@ footer {
   .auth-card {
     padding: 1.5rem;
   }
+  .login-options { grid-template-columns: 1fr; }
   .filter-grid,
   .event-grid {
     grid-template-columns: 1fr;
