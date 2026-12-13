@@ -41,6 +41,15 @@ it('shows public demo credentials and fills the administrator form', () => {
   expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text');
 });
 
+it('clears credentials when switching login types', () => {
+  render(<App />);
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'prior-customer@example.test' } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'PriorPassword123!' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Admin Login' }));
+  expect(screen.getByLabelText('Email')).toHaveValue('');
+  expect(screen.getByLabelText('Password')).toHaveValue('');
+});
+
 it('routes a customer to upcoming events', async () => {
   render(<App />);
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: customer.email } });

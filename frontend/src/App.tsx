@@ -69,10 +69,12 @@ export default function App() {
     setUser(null);
     setEvents([]);
     setBookings([]);
+    setEmail("");
     setPassword("");
     setLoginType("customer");
     setRegistering(false);
     setShowPassword(false);
+    setBusy(false);
     setPage("events");
     setNotice(message);
     setError("");
@@ -283,16 +285,16 @@ export default function App() {
             </div>
             <section className="auth-card" aria-label={registering ? "Registration" : "Login"}>
               <div className="login-options" aria-label="Choose login type">
-                <button type="button" aria-label="Customer Login" className={`login-option ${loginType === "customer" ? "selected" : ""}`}
+                <button type="button" aria-label="Customer Login" disabled={busy} className={`login-option ${loginType === "customer" ? "selected" : ""}`}
                   aria-pressed={loginType === "customer"}
-                  onClick={() => { setLoginType("customer"); setRegistering(false); setError(""); setPassword(""); }}>
+                  onClick={() => { setLoginType("customer"); setRegistering(false); setError(""); setEmail(""); setPassword(""); setShowPassword(false); }}>
                   <span className="login-option-icon" aria-hidden="true">🎟</span>
                   <strong>Customer Login</strong>
                   <small>Explore and book events</small>
                 </button>
-                <button type="button" aria-label="Admin Login" className={`login-option admin-option ${loginType === "admin" ? "selected" : ""}`}
+                <button type="button" aria-label="Admin Login" disabled={busy} className={`login-option admin-option ${loginType === "admin" ? "selected" : ""}`}
                   aria-pressed={loginType === "admin"}
-                  onClick={() => { setLoginType("admin"); setRegistering(false); setError(""); setPassword(""); }}>
+                  onClick={() => { setLoginType("admin"); setRegistering(false); setError(""); setEmail(""); setPassword(""); setShowPassword(false); }}>
                   <span className="login-option-icon" aria-hidden="true">⚙</span>
                   <strong>Admin Login</strong>
                   <small>Manage the demo</small>
