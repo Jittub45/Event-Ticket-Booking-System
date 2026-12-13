@@ -48,7 +48,9 @@ export async function api<T>(
   method = "GET",
   body?: unknown,
 ): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  const configuredBase = import.meta.env.VITE_API_BASE_URL?.trim();
+  const base = configuredBase ? configuredBase.replace(/\/+$/, "") : "/api";
+  const response = await fetch(`${base}${path}`, {
     method,
     headers: {
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
