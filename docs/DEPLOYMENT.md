@@ -4,6 +4,8 @@
 
 The owner's authenticated Vercel personal scope now contains an empty project named `event-ticket-booking-system`, linked locally from `frontend/`. It has **no production deployment**. Vercel could not connect the private GitHub repository because its GitHub integration lacks repository access. The repository remains private. The owner can grant that single-repository access in the Vercel GitHub integration, or the frontend can be uploaded from the linked local directory with the Vercel CLI once a verified API URL is available. The CLI login and project creation did not activate a paid plan.
 
+The owner also signed in to Railway. A new project and its MySQL service with a persistent volume were created; Railway reported the database **Online**. The workspace currently displays a **30-day Trial with $5.00 remaining**. The owner authorized the Railway GitHub App for this private repository, and an API service was attached to `main`. Its `/backend` root, `npm ci && npm run build`, `npm run start:deploy`, `/health` check, private MySQL references, migration and seed flags, and public-domain generation have been staged. **Two authentication secrets still require the owner's private entry before deployment.** No public API URL or live database workflow has yet been verified. No paid plan was selected.
+
 ## Hosting choice and cost boundary
 
 | Part | Planned provider | Reason and current limit |
@@ -12,7 +14,7 @@ The owner's authenticated Vercel personal scope now contains an empty project na
 | Express API | [Railway Free](https://railway.com/pricing) | Free plan includes a monthly usage credit and no payment card requirement. Its services sleep when idle; cold starts and credit exhaustion can interrupt the demo. |
 | Persistent MySQL | [Railway MySQL](https://docs.railway.com/databases/mysql) in the same Free project | One private MySQL service with a volume; no public database TCP proxy. The API uses Railway's internal host and reference variables. |
 
-Railway announced **$5 of monthly Free usage credit on 2026-12-04**, up from $1. The Free plan allows one project, three services, and up to 0.5 GB of volume storage. Usage, not a fixed monthly bill, consumes that credit; services can stop if the credit is exhausted. Confirm the account dashboard before creating resources because prices and quotas can change. [Railway plan](https://railway.com/pricing), [Railway change announcement](https://railway.com/changelog/2026-12-04-free-plan-5-dollars).
+Railway announced **$5 of monthly Free usage credit on 2026-12-04**, up from $1. The Free plan allows one project, three services, and up to 0.5 GB of volume storage. Usage, not a fixed monthly bill, consumes that credit; services can stop if the credit is exhausted. New accounts begin on a 30-day Trial with a **one-time** $5 grant. When the Trial ends, the owner must switch to the $0 Free plan and redeploy; the trial is not an automatic long-term hosting guarantee. Railway says stateful Trial volumes can be deleted 30 days after credit expiry, so back up the fictional demo data before that deadline. [Railway Free plan and Trial](https://docs.railway.com/pricing/free-plan), [Railway change announcement](https://railway.com/changelog/2026-12-04-free-plan-5-dollars).
 
 The [GitHub Student Developer Pack](https://education.github.com/pack) currently lists $100 in Azure credit for eligible students aged 18+ and a Heroku credit of $13/month for 24 months. The account's eligibility and unclaimed benefits have **not** been verified. Neither benefit is required for the planned Railway/Vercel path. The former Aiven free MySQL option is [retired for new services](https://aiven.io/docs/products/mysql/howto/mysql-free-tier-migration-options), so it is not part of this plan. Render Free is a possible API fallback but [sleeps after 15 minutes and may suspend unusual external-database traffic](https://render.com/docs/free).
 
@@ -28,9 +30,9 @@ The production-style rehearsal created a **new isolated MySQL database**, applie
 
 ## Railway setup after account authorization
 
-1. In a **Free** Railway workspace with no payment method, create one project. Add its MySQL template with its persistent volume. Leave the database **private**; do not enable a public TCP proxy. Put the API and MySQL in the same region.
-2. Add an API service from the existing **private** GitHub repository, branch `main`, with root directory `/backend`. Set build command `npm ci && npm run build`, start command `npm run start:deploy`, and health-check path `/health`. Railway injects `PORT`; the Express server already uses it. Railway's [monorepo](https://docs.railway.com/deployments/monorepo) and [health-check](https://docs.railway.com/deployments/healthchecks) documentation describe these settings.
-3. Set the following API service variables through Railway's protected variables UI. Use **reference variables** for the MySQL fields so no database secret is copied into Git:
+1. Use the already created Railway project and online MySQL service with its persistent volume. Leave the database **private**; do not enable a public TCP proxy. Put the API and MySQL in the same region. The workspace is currently on the no-card Trial and must be switched to the $0 Free plan when the Trial ends.
+2. The API service is already attached to the existing **private** GitHub repository, branch `main`, with root directory `/backend`, build command `npm ci && npm run build`, start command `npm run start:deploy`, and health-check path `/health`. Railway injects `PORT`; the Express server already uses it. Railway's [monorepo](https://docs.railway.com/deployments/monorepo) and [health-check](https://docs.railway.com/deployments/healthchecks) documentation describe these settings.
+3. The MySQL reference variables and nonsecret startup variables below are staged. The owner must privately enter `JWT_SECRET` and `DEMO_ADMIN_PASSWORD` in Railway's protected Variables UI before deploying. Use **reference variables** for the MySQL fields so no database secret is copied into Git:
 
    | Variable | Value or source |
    | --- | --- |

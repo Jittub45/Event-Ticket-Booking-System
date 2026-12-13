@@ -4,7 +4,7 @@
 
 ![Backend: 157 tests passing](https://img.shields.io/badge/backend-157%20tests%20passing-176b5e) ![Frontend: 13 tests passing](https://img.shields.io/badge/frontend-13%20tests%20passing-176b5e) ![Browser: 4 tests passing](https://img.shields.io/badge/browser-4%20tests%20passing-176b5e) ![Backend statement coverage: 93.96%](https://img.shields.io/badge/backend%20statements-93.96%25-176b5e) ![Frontend statement coverage: 91.76%](https://img.shields.io/badge/frontend%20statements-91.76%25-176b5e)
 
-**Deployment:** [Hosting plan and verified local rehearsal](docs/DEPLOYMENT.md). An empty Vercel project is configured; public live URLs are pending Railway authorization and end-to-end verification.
+**Deployment:** [Hosting plan and verified local rehearsal](docs/DEPLOYMENT.md). The Railway MySQL and API services and a Vercel project are configured; public live URLs are pending private credential setup, deployment, and end-to-end verification.
 
 ![Evently upcoming events dashboard showing a real test event, search fields, available seats, and a booking control](docs/screenshots/desktop-event-dashboard.png)
 
